@@ -64,7 +64,7 @@ const t=el("span",x.title);t.className="g";t.append(el("br"),el("small",x.list+(
 if(view==="trash")row.append(t,el("button","Restaurer",()=>change(x,{del:false})));else row.append(box,t,el("button","Demain",()=>change(x,{date:day(1)})),el("button","Supprimer",()=>change(x,{del:true})));return row}));
 if(!shown.length)$("items").append(el("p",view==="today"?"Rien de prévu aujourd’hui. Ajoute un rappel avec une date.":"Rien ici pour le moment."))}
 // Google Agenda : lecture seule, le jeton reste en mémoire.
-const CLIENT_ID="415142770558-59u5tv3pjqrc9fc62m22di3nn6ehgh97.apps.googleusercontent.com.apps.googleusercontent.com";
+const CLIENT_ID="415142770558-59u5tv3pjqrc9fc62m22di3nn6ehgh97.apps.googleusercontent.com";
 let token,events=[],gmsg="";
 const local=d=>new Date(d).toLocaleDateString("sv");
 function on_(e,d){return e.start.date?e.start.date<=d&&d<e.end.date:local(e.start.dateTime)<=d&&local(new Date(e.end.dateTime)-1)>=d}
