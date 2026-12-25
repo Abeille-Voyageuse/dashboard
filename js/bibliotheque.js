@@ -1,0 +1,2 @@
+function books(){const t=field("Titre du livre"),p=field("Nombre de pages","number");return[card(t,p,btn("Ajouter",()=>{if(t.value.trim())add_({k:"book",list:"Livre",title:t.value.trim(),page:0,total:+p.value||0})})),
+...of("book").map(x=>{const s=el("span",x.title+" · "+(x.done?"Lu":x.page+(x.total?" / "+x.total:"")+" pages"));s.className="g";return card(s,btn("+ 10 pages",()=>change(x,{page:x.total?Math.min(x.page+10,x.total):x.page+10})),btn(x.done?"Reprendre":"J’ai fini",()=>change(x,{done:!x.done})),btn("Supprimer",()=>change(x,{del:true})))})]}

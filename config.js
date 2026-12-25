@@ -1,0 +1,2 @@
+// Identifiant OAuth « Application Web » (public, sans code secret).
+const CLIENT_ID="415142770558-59u5tv3pjqrc9fc62m22di3nn6ehgh97.apps.googleusercontent.com";
