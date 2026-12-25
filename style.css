@@ -45,3 +45,9 @@ select:disabled{opacity:.5}
 @media(min-width:1000px){#app[data-view=today]{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ewrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start;margin-top:18px}.egrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.eblock{border:3px dashed #1f4d3a;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:8px;cursor:grab;touch-action:none;user-select:none}.eblock p{flex:1;margin:0;color:#4d5c42}.eblock.drag{opacity:.5}.eblock input{font:700 14px Poppins,sans-serif}.grip{font-size:20px}#editor .c>button,#editor .c>select{width:100%;margin-bottom:8px}
 @media(max-width:999px){.ewrap,.egrid{grid-template-columns:1fr}.eblock{grid-column:auto!important}}
+#login{max-width:420px;margin:12px auto;display:flex;flex-direction:column;gap:14px}#login button{min-height:48px;flex:none;width:100%}#login input[type=email],#login input[type=password]{width:100%;min-height:52px}#login p{margin:0}
+main:has(#login:not([hidden])) #titlebar{display:none}
+body:has(#login:not([hidden])) .menu{display:none}main:has(#login:not([hidden])) #msg{max-width:420px;margin:12px auto}
+#dock button,#dock a{flex-direction:column;gap:2px}
+#login h1{margin-bottom:0}
+@media(min-width:701px){#login{background:#fff;border-radius:22px;padding:16px;max-width:440px;margin:70px auto 0;gap:10px}#login h1{text-align:center}#login .only-phone{display:none}}
