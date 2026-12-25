@@ -34,3 +34,8 @@ input,select{min-height:44px;border:2px solid #d5d8c4;border-radius:14px;padding
 #detail{background:#f3f4e7}#detail form{display:flex;flex-direction:column;gap:10px}.fl{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;font-size:14px}.fl input,.fl select{width:100%}.pair{display:flex;gap:10px}.pair>*{flex:1;min-width:0}
 #detail .tint{width:40px;min-height:40px;height:40px;padding:0}.pink{background:#f4a6b8;border-color:#f4a6b8}#detail form button:not(.tint){min-height:48px}
 @media(min-width:1000px){#app[data-view=all]{grid-template-columns:240px minmax(0,1fr) 350px}}
+select{appearance:none;-webkit-appearance:none;border-radius:999px;padding:0 40px 0 18px;font:700 13px Poppins,Arial,sans-serif;color:#142b05;cursor:pointer;text-overflow:ellipsis;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231f4d3a' stroke-width='2'/%3E%3C/svg%3E") right 16px center no-repeat}
+select:disabled{opacity:.5}
+.menu-pop{position:fixed;z-index:20;overflow:auto;display:flex;flex-direction:column;gap:4px;background:#fff;border:2px solid #d5d8c4;border-radius:22px;padding:6px;box-shadow:0 12px 30px #142b0526}
+.menu-pop button{flex:0 0 auto;justify-content:flex-start;border-color:transparent;white-space:nowrap}.menu-pop button:hover,.menu-pop button:focus-visible{background:#fdf0b4}.menu-pop [aria-selected="true"]{background:#f4a6b8}
+#side .tint{width:32px;min-width:32px;height:32px;min-height:32px;padding:0}

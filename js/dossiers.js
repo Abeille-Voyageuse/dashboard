@@ -1,6 +1,6 @@
 // Dossiers et sous-dossiers, entièrement gérés par l'utilisatrice.
 maker.remove();manage.remove();
-const INBOX="Boîte de réception",LOCKED="Courses",folded=new Set();
+const INBOX="Boîte de réception",LOCKED="Courses",folded=new Set();let folderColor="#f4a6b8";
 const base_=[["Maison","#1f4d3a"],["Courses","#d16fd6"],["Perso","#00a9c4"],["École","#f4a6b8"],["École › Révisions","#f4a6b8"],["École › Cours","#f4a6b8"]];
 function seed(){for(const[title,color]of base_){const id="liste:"+title;if(!data.items.some(x=>x.id===id||(x.k==="liste"&&x.title===title)))data.items.push({id,k:"liste",list:"Liste",title,color,done:false,del:false,u:1})}}
 const inside=(l,f)=>l===f||l.startsWith(f+" › ");
@@ -23,6 +23,8 @@ if(!shut)for(const x of subs){const l=item(x.title,x.title.split(" › ")[1],cou
 const cur=all.find(x=>x.title===pickList);
 if(cur){const acts=el("div");acts.className="r";if(!cur.title.includes(" › "))acts.append(btn("+ Sous-dossier",()=>newFolder(cur.title,cur.color)));
 if(cur.title!==LOCKED){acts.append(btn("Renommer",()=>rename(cur)),btn("Supprimer",()=>removeFolder(cur)))}out.push(acts)}
-const color=field("Couleur du dossier","color","#d16fd6");color.className="";const make=el("div");make.className="r";make.append(btn("+ Nouveau dossier",()=>newFolder("",color.value)),color);out.push(make);
+const dots=el("div");dots.className="r";dots.setAttribute("aria-label","Couleur du dossier");
+tints.forEach((c,n)=>{const b=btn(c===folderColor?"✓":"",()=>{folderColor=c;render()});b.className="tint";b.style.background=c;b.setAttribute("aria-label","Couleur "+(n+1));b.setAttribute("aria-pressed",c===folderColor);dots.append(b)});
+const make=el("div");make.className="r";make.append(btn("+ Nouveau dossier",()=>newFolder("",folderColor)),dots);out.push(make);
 side.replaceChildren(...out)};
 const dirRender=render;render=function(){if(uid)seed();dirRender()};
