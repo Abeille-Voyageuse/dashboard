@@ -6,15 +6,16 @@ document.querySelector('[data-v="week"]').textContent="Ma semaine";$("plus").rem
 const wide=(t,f)=>{const b=btn(t,f);b.className="wide";return b};
 const colors=["#fde3e9","#fdf0b4","#d6f6fb","#f4ddf4"];
 const gcal=d=>{const q=new URLSearchParams({action:"TEMPLATE"});if(d)q.set("dates",d.replaceAll("-","")+"/"+next(d,"jour").replaceAll("-",""));window.open("https://calendar.google.com/calendar/render?"+q,"_blank","noopener")};
-const hm=e=>e.start.date?"Journée":new Date(e.start.dateTime).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+const clock=t=>{const[h,m]=t.split(":");return +h+" h"+(m==="00"?"":" "+m)};
+const hm=e=>e.start.date?"Journée":clock(new Date(e.start.dateTime).toTimeString().slice(0,5));
 let offset=0,pickList="",chosen="";
 const monday=()=>-((new Date().getDay()+6)%7)+offset*7;
 const frd=(d,o)=>new Date(d+"T12:00").toLocaleDateString("fr-FR",o);
-agenda=function(){$("agenda").hidden=view!=="today"&&view!=="week";const out=[],g=$("google");g.textContent=token?"Actualiser":"Connecter Google Agenda";g.className="wide";
+agenda=function(){$("agenda").hidden=view!=="today"&&view!=="week";const out=[],g=$("google");g.textContent=token?"Actualiser":"Connecter Google Agenda";g.className="wide";g.hidden=view==="week"&&!!token;
 if(view==="week"){const nav=el("div");nav.className="r";const s=el("span",frd(day(monday()),{day:"numeric",month:"long"})+" au "+frd(day(monday()+6),{day:"numeric",month:"long"}));s.className="g";s.style.textAlign="center";
 const go=n=>{offset+=n;events=[];agenda();if(token)loadEvents()};nav.append(btn("Semaine précédente",()=>go(-1)),s,btn("Semaine suivante",()=>go(1)));
-const grid=el("div");grid.className="week";for(let n=0;n<7;n++){const d=day(monday()+n),col=el("div");col.className="c";col.append(el("h2",frd(d,{weekday:"short",day:"numeric"})));
-events.filter(e=>on_(e,d)).forEach((e,i)=>{const c=el("div",hm(e)+" "+(e.summary||"Sans titre"));c.className="chip";c.style.background=colors[i%4];col.append(c)});col.append(btn("+",()=>gcal(d)));grid.append(col)}out.push(nav,grid)}
+const grid=el("div");grid.className="week";for(let n=0;n<7;n++){const d=day(monday()+n),col=el("div");col.className="c";const l=frd(d,{weekday:"short",day:"numeric"}).replace(".","");col.append(el("h2",l[0].toUpperCase()+l.slice(1)));
+events.filter(e=>on_(e,d)).forEach((e,i)=>{const c=el("div",hm(e)+" "+(e.summary||"Sans titre"));c.className="chip";c.style.background=colors[i%4];col.append(c)});tasks().filter(x=>x.week&&x.date===d).forEach(x=>{const c=btn((x.time?clock(x.time)+" ":"")+x.title,()=>details(x));c.className="chip";c.style.background=(x.color||colors[0])+"80";if(x.done)c.style.textDecoration="line-through";col.append(c)});col.append(btn("+",()=>gcal(d)));grid.append(col)}out.push(nav,grid)}
 else{out.push(el("h2","Mon programme"));const list=events.filter(e=>on_(e,day(0)));list.forEach((e,i)=>{const r=el("div");r.className="slot";const t=el("span",e.summary||"Sans titre");t.style.background=colors[i%4];r.append(el("b",hm(e)),t);out.push(r)});
 if(token&&!list.length)out.push(el("p","Aucun événement."));out.push(wide("+ Ajouter un moment",()=>gcal(day(0))))}
 if(gmsg)out.push(el("p",gmsg));$("events").replaceChildren(...out)};
