@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mon dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Libre+Baskerville&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#f3f4e7;color:#142b05;font:15px/1.5 'Libre Baskerville',Georgia,serif}
 main{max-width:720px;margin:auto;padding:20px 16px 90px}
@@ -8,8 +8,17 @@ button,input,select{min-height:44px;border-radius:14px;border:2px solid #d5d8c4;
 .p{background:#1f4d3a;color:#fff;border-color:#1f4d3a}.on{background:#f4a6b8;border-color:#f4a6b8}
 .c{background:#fff;border-radius:22px;padding:14px;margin:12px 0}.r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.g{flex:1;min-width:140px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));justify-content:center}[hidden]{display:none!important}
-</style></head><body><main>
-<a href="../abeille-voyageuse/">← L’abeille voyageuse</a>
+.h button{flex:1;min-width:38px;padding:0}.h .on{background:#f7c531;border-color:#f7c531}
+@media(max-width:600px){#bar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));background:#1f4d3a;border-radius:24px;padding:6px;margin:0;gap:4px;flex-wrap:nowrap;z-index:2}#bar button{flex:1;min-width:0;padding:0;font-size:11px;border:0;background:transparent;color:#fff}#bar .on{background:#f4a6b8;color:#142b05}#bar #plus{background:#f4a6b8;color:#142b05;font-size:26px}main{padding-bottom:160px}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
+body{line-height:1.75}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1.5rem;max-width:62rem;margin:0 auto;padding:calc(1.25rem + env(safe-area-inset-top)) 1.25rem 0}
+.brand,header a,summary{font-family:Poppins,Arial,sans-serif;font-weight:700;color:#142b05;text-decoration:none}.brand{display:inline-flex;align-items:center;gap:.6rem;color:#1f4d3a}.brand img{object-fit:contain}
+header nav a,.menu a,summary{display:flex;align-items:center;min-height:44px;padding:0 1rem;border-radius:999px;font-size:.9rem}.site{display:flex;flex-wrap:wrap}
+[aria-current=page],summary{background:#f4a6b8}.menu{display:none;width:100%}summary{cursor:pointer}
+main{max-width:62rem}button,input,select{border-radius:999px}button{font-weight:700;cursor:pointer;color:#142b05}button.p{color:#fff}
+.c{box-shadow:0 2px 10px #142b0514}h1{font-size:2rem;line-height:1.2}:focus-visible{outline:3px solid #d16fd6;outline-offset:2px}
+@media(max-width:700px){.site{display:none}.menu{display:block}}
+</style></head><body><header><a class="brand" href="../abeille-voyageuse/#accueil"><img src="logo.webp" alt="" width="58" height="44">L’abeille voyageuse</a><nav class="site" aria-label="Navigation principale"><a href="../abeille-voyageuse/#accueil">Accueil</a><a href="../abeille-voyageuse/#theatre">Pièce de théâtre</a><a href="../abeille-voyageuse/#jeux">Jeux</a><a href="../abeille-voyageuse/#archives">e-Miel</a><a href="../abeille-voyageuse/#a-venir">Avent</a><a href="./" aria-current="page">Dashboard</a></nav><details class="menu"><summary>Dashboard</summary><a href="../abeille-voyageuse/#accueil">Accueil</a><a href="../abeille-voyageuse/#theatre">Pièce de théâtre</a><a href="../abeille-voyageuse/#jeux">Jeux</a><a href="../abeille-voyageuse/#archives">e-Miel</a><a href="../abeille-voyageuse/#a-venir">Avent</a><a href="./" aria-current="page">Dashboard</a></details></header><main>
 <h1>Mon dashboard</h1><p id="msg" role="status"></p>
 <form id="login" class="c">
 <div class="r"><input class="g" id="mail" type="email" required placeholder="Adresse mail" autocomplete="username"></div>
@@ -17,12 +26,13 @@ button,input,select{min-height:44px;border-radius:14px;border:2px solid #d5d8c4;
 <div class="r"><button class="p">Me connecter</button><button type="button" id="signup">Créer mon compte</button></div>
 <p>Si tu oublies ton mot de passe, tes données sont perdues. Exporte-les régulièrement.</p></form>
 <section id="app" hidden>
-<nav class="r"><button data-v="today">Aujourd’hui</button><button data-v="week">Semaine</button><button data-v="all">Tâches</button><button data-v="trash">Corbeille</button></nav>
+<nav id="bar" class="r"><button data-v="today">Aujourd’hui</button><button data-v="week">Semaine</button><button id="plus" class="p" type="button" aria-label="Nouveau rappel">+</button><button data-v="all">Tâches</button><button data-v="habits">Habitudes</button></nav>
 <form id="add" class="c r"><input class="g" id="title" required placeholder="Nouveau rappel"><select id="list" aria-label="Liste"><option>Boîte de réception</option><option>Maison</option><option>Courses</option><option>Perso</option><option>École › Révisions</option><option>École › Cours</option></select><input id="date" type="date" aria-label="Échéance"><button class="p">Ajouter</button></form>
-<div id="agenda" class="c" hidden><h2>Mon agenda</h2><div id="events"></div><button id="google">Connecter Google Agenda</button></div><div id="items"></div><div class="r"><button id="export">Exporter</button><button id="out">Me déconnecter</button></div></section>
+<div id="agenda" class="c" hidden><h2>Mon agenda</h2><div id="events"></div><button id="google">Connecter Google Agenda</button></div><div id="habits"></div><form id="newh" class="c r" hidden><input class="g" id="hname" required placeholder="Nouvelle habitude"><button class="p">Ajouter</button></form><div id="items"></div><div class="r"><button data-v="trash">Corbeille</button><button id="export">Exporter</button><button id="out">Me déconnecter</button></div></section>
 <div id="toast" class="r" hidden><button id="undo">Fait. Annuler</button></div></main>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script>
 const sb=supabase.createClient("https://tsdilkupupyrmihbaqgm.supabase.co","sb_publishable_orPfv1AkysgjGulNNSTREQ_Q1LFCo-4",{auth:{storageKey:"dashboard-auth"}});
 const $=id=>document.getElementById(id),enc=new TextEncoder(),say=t=>$("msg").textContent=t;
@@ -57,14 +67,13 @@ $("login").onsubmit=e=>{e.preventDefault();enter(false)};$("signup").onclick=()=
 function el(tag,text,fn){const e=document.createElement(tag);if(text)e.textContent=text;if(fn)e.onclick=fn;return e}
 function change(x,patch){last={id:x.id,old:{...x}};Object.assign(x,patch,{u:Date.now()});$("toast").hidden=false;clearTimeout(timer);timer=setTimeout(()=>$("toast").hidden=true,6000);render();sync()}
 const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("sv")};
-function render(){document.querySelectorAll("[data-v]").forEach(b=>b.className=b.dataset.v===view?"on":"");$("add").hidden=view==="trash"||view==="week";agenda();
-const today=day(0),shown=data.items.filter(x=>view==="trash"?x.del:!x.del&&(view==="all"||x.date&&x.date<=today&&!x.done)).sort((a,b)=>a.done-b.done||(a.date||"9").localeCompare(b.date||"9"));
-$("items").hidden=view==="week";$("items").replaceChildren(...shown.map(x=>{const row=el("div");row.className="c r";const box=el("input");box.type="checkbox";box.checked=x.done;box.setAttribute("aria-label","Terminé : "+x.title);box.onchange=()=>change(x,{done:box.checked});
+function render(){document.querySelectorAll("[data-v]").forEach(b=>b.className=b.dataset.v===view?"on":"");$("add").hidden=["trash","week","habits"].includes(view);habits();agenda();
+const today=day(0),shown=data.items.filter(x=>view==="trash"?x.del:!x.days&&!x.k&&!x.parent&&!x.del&&(view==="all"||x.date&&x.date<=today&&!x.done)).filter(x=>!window.keep||keep(x)).sort((a,b)=>a.done-b.done||(window.cmp?cmp(a,b):0)||(a.date||"9").localeCompare(b.date||"9"));
+$("items").hidden=view==="week"||view==="habits";$("items").replaceChildren(...shown.map(x=>{const row=el("div");row.className="c r";row.dataset.l=x.list;row.dataset.id=x.id;const box=el("input");box.type="checkbox";box.checked=x.done;box.setAttribute("aria-label","Terminé : "+x.title);box.onchange=()=>finish(x,box.checked);
 const t=el("span",x.title);t.className="g";t.append(el("br"),el("small",x.list+(x.date?" · "+(x.date<today?"En retard, ":"")+x.date.split("-").reverse().join("/"):"")));
-if(view==="trash")row.append(t,el("button","Restaurer",()=>change(x,{del:false})));else row.append(box,t,el("button","Demain",()=>change(x,{date:day(1)})),el("button","Supprimer",()=>change(x,{del:true})));return row}));
+if(view==="trash")row.append(t,el("button","Restaurer",()=>change(x,{del:false})));else row.append(box,t,el("button","Détails",()=>details(x)),el("button","Demain",()=>change(x,{date:day(1)})),el("button","Supprimer",()=>change(x,{del:true})));return row}));
 if(!shown.length)$("items").append(el("p",view==="today"?"Rien de prévu aujourd’hui. Ajoute un rappel avec une date.":"Rien ici pour le moment."))}
 // Google Agenda : lecture seule, le jeton reste en mémoire.
-const CLIENT_ID="415142770558-59u5tv3pjqrc9fc62m22di3nn6ehgh97.apps.googleusercontent.com";
 let token,events=[],gmsg="";
 const local=d=>new Date(d).toLocaleDateString("sv");
 function on_(e,d){return e.start.date?e.start.date<=d&&d<e.end.date:local(e.start.dateTime)<=d&&local(new Date(e.end.dateTime)-1)>=d}
@@ -79,6 +88,15 @@ try{const r=await fetch("https://www.googleapis.com/calendar/v3/calendars/primar
 if(r.status===401){token=null;events=[];gmsg="Accès expiré, reconnecte-toi."}else if(!r.ok)gmsg="Google a refusé la demande ("+r.status+").";else{events=(await r.json()).items;gmsg=""}}catch{gmsg="Agenda injoignable."}agenda()}
 $("google").onclick=()=>{if(token)return loadEvents();if(!window.google){gmsg="Google n’est pas chargé, réessaie.";return agenda()}
 google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:"https://www.googleapis.com/auth/calendar.events.readonly",callback:r=>{if(r.access_token){token=r.access_token;loadEvents()}},error_callback:()=>{gmsg="Connexion Google interrompue.";agenda()}}).requestAccessToken()};
+// Habitudes : une alvéole par jour de la semaine en cours.
+function habits(){const box=$("habits");box.hidden=view!=="today"&&view!=="habits";$("newh").hidden=view!=="habits";
+const monday=-((new Date().getDay()+6)%7),list=data.items.filter(x=>x.days&&!x.del);
+box.replaceChildren(...list.map(x=>{const card=el("div");card.className="c h";const head=el("div");head.className="r";const name=el("strong",x.title);name.className="g";head.append(name);
+if(view==="habits")head.append(el("button","Supprimer",()=>change(x,{del:true})));
+const row=el("div");row.className="r";row.style.flexWrap="nowrap";"LMMJVSD".split("").forEach((l,i)=>{const d=day(monday+i),on=x.days.includes(d);const b=el("button",l,()=>change(x,{days:on?x.days.filter(y=>y!==d):[...x.days,d]}));
+b.className=on?"on":"";b.setAttribute("aria-label",x.title+", "+d);b.setAttribute("aria-pressed",on);b.disabled=d>day(0);row.append(b)});card.append(head,row);return card}))}
+$("newh").onsubmit=e=>{e.preventDefault();data.items.push({id:crypto.randomUUID(),title:$("hname").value.trim(),list:"Habitude",days:[],done:false,del:false,u:Date.now()});$("hname").value="";render();sync()};
+$("plus").onclick=()=>{view="all";render();$("title").focus()};
 document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
 $("add").onsubmit=e=>{e.preventDefault();data.items.push({id:crypto.randomUUID(),title:$("title").value.trim(),list:$("list").value,date:$("date").value||(view==="today"?day(0):""),done:false,del:false,u:Date.now()});$("title").value="";$("date").value="";render();sync()};
 $("undo").onclick=()=>{const x=data.items.find(i=>i.id===last.id);Object.assign(x,last.old,{u:Date.now()});$("toast").hidden=true;render();sync()};
@@ -86,4 +104,4 @@ $("export").onclick=()=>{const a=el("a");a.href=URL.createObjectURL(new Blob([JS
 $("out").onclick=async()=>{await queue;await idb("readwrite",s=>s.delete(uid));await sb.auth.signOut();location.reload()};
 addEventListener("online",()=>uid&&sync());document.addEventListener("visibilitychange",()=>!document.hidden&&uid&&sync());
 (async()=>{const{data:{session}}=await sb.auth.getSession();if(!session)return;key=await idb("readonly",s=>s.get(session.user.id));if(key)await start(session.user)})().catch(()=>say("Reconnecte-toi."));
-</script></body></html>
+</script><script src="extra.js"></script><script src="plus.js"></script><script src="sub.js"></script><script src="look.js"></script></body></html>
