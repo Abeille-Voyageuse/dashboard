@@ -32,6 +32,7 @@ let homed=false;
 const deskRender=render;render=function(){const L=layout();if(uid&&!homed){homed=true;if(L.home)view=L.home}
 deskRender();$("app").hidden=!uid||view==="edit";editor.hidden=view!=="edit";$("msg").hidden=view==="week"&&$("msg").textContent==="Synchronisé.";sub.hidden=view==="week"||view==="edit";$("export").parentNode.hidden=view==="week";
 document.querySelectorAll("#bar [data-v],#more [data-v]").forEach(b=>b.style.order=(L.tabs||Object.keys(TABS)).indexOf(b.dataset.v));
+$("bar").hidden=more.hidden=!uid||view==="edit";
 if(view==="edit"){if(!draft){draft=blocks_();tabs={hide:[...L.hide],order:[...(L.tabs||Object.keys(TABS))]};home=L.home||"today"}h1.textContent="Mode édition";drawEditor();return}
 const cfg=blocks_();for(const id in KINDS){const n=node(id);n.style.cssText="";if(extras[id])n.hidden=true}
 if(view!=="today")return;for(const id in KINDS){const i=cfg.findIndex(b=>b.id===id),b=cfg[i],n=node(id);if(!b||b.off){n.hidden=true;continue}n.hidden=false;const name=b.name||(id==="habits"?"Ma ruche d’habitudes":KINDS[id][0]);if(extras[id])fillExtra(id,name);
