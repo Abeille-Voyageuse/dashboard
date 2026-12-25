@@ -12,7 +12,7 @@ for(const x of data.items){const key=x.k==="liste"?"title":"list";if(inside(x[ke
 function removeFolder(f){if(!confirm("Supprimer « "+f.title+" » et ses sous-dossiers ? Les rappels vont dans la Boîte de réception."))return;
 for(const x of data.items){if(x.k==="liste"&&inside(x.title,f.title)){x.del=true;x.u=Date.now()}else if(!x.k&&!x.days&&inside(x.list||"",f.title)){x.list=INBOX;x.u=Date.now()}}pickList="";render();sync()}
 sidebar=function(){const t=day(0),all=of("liste").sort((a,b)=>a.title.localeCompare(b.title,"fr"));
-const item=(v,label,n,color)=>{const b=btn("",()=>{pickList=v;render()});b.append(el("span",label),el("span",String(n)));b.className="folder"+(pickList===v?" on":"");if(color)b.style.borderLeft="8px solid "+color;return b};
+const item=(v,label,n,color)=>{const b=btn("",()=>{pickList=v;render()});b.append(el("span",label),el("span",String(n)));if(v&&v[0]!=="@")b.dataset.folder=v;b.className="folder"+(pickList===v?" on":"");if(color)b.style.borderLeft="8px solid "+color;return b};
 const count=f=>tasks().filter(x=>inside(x.list,f)).length;
 const out=[["","Toutes",()=>1],["@today","Aujourd’hui",x=>x.date&&x.date<=t],["@planned","Programmées",x=>x.date],["@done","Terminées",x=>x.done]].map(([v,l,f])=>item(v,l,tasks().filter(f).length));
 out.push(item(INBOX,INBOX,count(INBOX)),el("h2","Mes dossiers"));
