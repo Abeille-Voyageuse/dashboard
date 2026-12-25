@@ -9,7 +9,7 @@
 <p>Si tu oublies ton mot de passe, tes données sont perdues. Exporte-les régulièrement.</p></form>
 <section id="app" hidden>
 <nav id="bar" class="r"><button data-v="today">Aujourd’hui</button><button data-v="week">Semaine</button><button id="plus" class="p" type="button" aria-label="Nouveau rappel">+</button><button data-v="all">Tâches</button><button data-v="habits">Habitudes</button></nav>
-<form id="add" class="c r"><input class="g" id="title" required placeholder="Nouveau rappel"><select id="list" aria-label="Liste"><option>Boîte de réception</option><option>Maison</option><option>Courses</option><option>Perso</option><option>École › Révisions</option><option>École › Cours</option></select><input id="date" type="date" aria-label="Échéance"><button class="p">Ajouter</button></form>
+<form id="add" class="c r"><input class="g" id="title" required placeholder="Nouveau rappel"><select id="list" aria-label="Liste"><option>Boîte de réception</option></select><input id="date" type="date" aria-label="Échéance"><button class="p">Ajouter</button></form>
 <div id="agenda" class="c" hidden><h2>Mon agenda</h2><div id="events"></div><button id="google">Connecter Google Agenda</button></div><div id="habits"></div><form id="newh" class="c r" hidden><input class="g" id="hname" required placeholder="Nouvelle habitude"><button class="p">Ajouter</button></form><div id="items"></div><div class="r"><button data-v="trash">Corbeille</button><button id="export">Exporter</button><button id="out">Me déconnecter</button></div></section>
 <div id="toast" class="r" hidden><button id="undo">Fait. Annuler</button></div></main>
 <script src="https://accounts.google.com/gsi/client" async></script>
@@ -29,5 +29,6 @@
 <script src="js/edition.js"></script>
 <script src="js/sous-taches.js"></script>
 <script src="js/apparence.js"></script>
+<script src="js/dossiers.js"></script>
 <script src="js/demarrage.js"></script>
 </body></html>
