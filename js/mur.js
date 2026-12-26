@@ -1,0 +1,16 @@
+// Mur d'affiches des films, séries et concerts vus, avec note sur 5 et petit avis.
+const starText=n=>"★".repeat(Math.floor(n||0))+((n||0)%1?"½":"");
+function wall(items,open){const w=el("div");w.className="wall";items.forEach((x,i)=>{const b=btn("",()=>open(x));b.className="tile";b.title=x.title;
+b.setAttribute("aria-label",x.title+(x.rating?", noté "+String(x.rating).replace(".",",")+" sur 5":""));
+if(x.meta?.poster)b.append(poster(x.meta.poster));else{const p=el("span",x.title);p.className="poster ph";p.style.background=tintsBook[i%5];
+if(x.k==="concert")p.append(el("small",frd(x.date,{day:"numeric",month:"short",year:"numeric"})));b.append(p)}
+const s=el("span",starText(x.rating)+(x.review?" ≡":""));s.className="stars";b.append(s);w.append(b)});return w}
+
+// Saisie de la note : toucher une étoile la choisit, la toucher de nouveau enlève une moitié.
+function rater(x){let value=x.rating||0;const box=el("div"),row=el("div"),out=el("span"),review=el("textarea");box.className="rater";row.className="starrow";out.setAttribute("role","status");
+const stars=[1,2,3,4,5].map(n=>{const s=btn("★",()=>{value=value===n?n-.5:n;draw()});s.setAttribute("aria-label",n+" sur 5");return s});
+const clear=btn("Effacer",()=>{value=0;draw()});clear.className="clear";
+function draw(){stars.forEach((s,i)=>{s.className="star"+(value>=i+1?" full":value>i?" half":"")});out.textContent=value?String(value).replace(".",",")+" / 5":"Pas encore noté";clear.hidden=!value}
+row.append(...stars,out,clear);review.value=x.review||"";review.maxLength=1000;review.placeholder="Ce que tu en as pensé…";
+const l=el("label","Mon avis");l.className="fl";l.append(review);box.append(el("b","Ma note"),row,l);draw();
+return{box,read:()=>({rating:value,review:review.value.trim()})}}

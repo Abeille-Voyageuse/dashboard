@@ -32,16 +32,20 @@ box.append(el("h2",target?"Relier à TMDB":kind==="film"?"Nouveau film":"Nouvell
 dlg.setAttribute("aria-label","Recherche TMDB");dlg.onclose=()=>{clearTimeout(timer_);run++;dlg.remove()};dlg.onpointerdown=e=>{if(e.target===dlg)dlg.close()};
 dlg.append(box);document.body.append(dlg);dlg.showModal();if(target)search()}
 
-// Fiche détaillée.
-function sheetFor(x){const m=x.meta,dlg=el("dialog"),box=el("div");dlg.className="pop";box.className="box";dlg.setAttribute("aria-label",x.title);box.append(el("h2",x.title));
-if(m.poster){const i=poster(m.poster,"w342");i.classList.add("big");box.append(i)}
+// Fiche détaillée. Pour un titre vu (ou un concert passé), on peut aussi le noter.
+function sheetFor(x){const m=x.meta,concert=x.k==="concert",seen=x.done||concert,dlg=el("dialog"),box=el("div");dlg.className="pop";box.className="box";dlg.setAttribute("aria-label",x.title);box.append(el("h2",x.title));
 const line=(...v)=>{const t=v.filter(Boolean).join(" · ");if(t)box.append(el("p",t))};
+if(concert)line(frd(x.date,{day:"numeric",month:"long",year:"numeric"}),x.time&&clock(x.time),x.place);else if(!m)line(x.by);
+const rate=seen&&rater(x);if(rate)box.append(rate.box);
+if(m){if(m.poster){const i=poster(m.poster,"w342");i.classList.add("big");box.append(i)}
 line(m.year,m.runtime&&Math.floor(m.runtime/60)+" h "+String(m.runtime%60).padStart(2,"0"),m.seasons.length&&m.seasons.length+(m.seasons.length>1?" saisons":" saison"),m.score&&"★ "+String(m.score).replace(".",",")+" / 10");
 line(...m.genres);if(m.overview)box.append(el("p",m.overview));
-for(const[t,v]of[[x.k==="film"?"Réalisation":"Création",m.people],["Avec",m.cast],["Par abonnement en France (source JustWatch)",m.providers]])if(v.length)box.append(el("b",t),el("p",v.join(", ")));
-const acts=el("div");acts.className="acts";acts.append(btn("Fermer",()=>dlg.close()));
-if(x.done){const b=btn("Remettre dans la liste",()=>{dlg.close();const now=data.items.find(i=>i.id===x.id);if(now)change(now,{done:false,page:0,season:1,ep:0})});b.className="p";acts.append(b)}
-box.append(acts);dlg.onclose=()=>dlg.remove();dlg.onpointerdown=e=>{if(e.target===dlg)dlg.close()};dlg.append(box);document.body.append(dlg);dlg.showModal();dlg.scrollTop=0}
+for(const[t,v]of[[x.k==="film"?"Réalisation":"Création",m.people],["Avec",m.cast],["Par abonnement en France (source JustWatch)",m.providers]])if(v.length)box.append(el("b",t),el("p",v.join(", ")))}
+const current=()=>data.items.find(i=>i.id===x.id),apply=patch=>{dlg.close();const now=current();if(now)change(now,patch)};
+const acts=el("div");acts.className="acts";acts.append(btn(seen?"Annuler":"Fermer",()=>dlg.close()));
+if(concert)acts.append(btn("Retirer",()=>apply({del:true})));else if(x.done)acts.append(btn("Remettre",()=>apply({...rate.read(),done:false,page:0,season:1,ep:0})));
+if(rate){const b=btn("Enregistrer",()=>apply(rate.read()));b.className="p";acts.append(b)}
+box.append(acts);dlg.onclose=()=>dlg.remove();if(!seen)dlg.onpointerdown=e=>{if(e.target===dlg)dlg.close()};dlg.append(box);document.body.append(dlg);dlg.showModal();dlg.scrollTop=0}
 
 // Épisode suivant, en passant à la saison d'après ; null s'il n'y en a plus.
 function nextEpisode(x){const s=x.meta?.seasons||[];if(!x.ep)return{season:x.season||1,ep:1};

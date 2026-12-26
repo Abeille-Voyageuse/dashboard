@@ -39,7 +39,8 @@ const r=el("div");r.className="r";if(book)r.append(act("+ 10 pages",()=>step(x),
 if(x.meta)r.append(act("Fiche",()=>sheetFor(x)));else if(!book&&tmdbKey())r.append(act("Relier à TMDB",()=>searchTmdb(kind,x)));
 r.append(act(book?"J’ai fini":serie?"Série terminée":"J’ai vu",()=>change(x,{done:true})),act("Retirer",()=>change(x,{del:true})));d.append(r);return d};
 const add=act("+ Ajouter "+(book?"un livre":kind==="film"?"un film":"une série"),()=>addMedia(kind),"wide");
-const shelf=el("div");shelf.className="shelf";done.forEach((x,i)=>{const s=btn(x.title,()=>x.meta?sheetFor(x):popup(x.title,[],"Remettre",()=>{const now=data.items.find(i=>i.id===x.id);if(now)change(now,{done:false,page:0,ep:0})},"Remettre dans la liste à "+(book?"lire":"voir")+" ?"));s.className="spine";s.style.background=tintsBook[i%5];s.style.height=140+(i%3)*20+"px";shelf.append(s)});
+let shelf;if(book){shelf=el("div");shelf.className="shelf";done.forEach((x,i)=>{const s=btn(x.title,()=>popup(x.title,[],"Remettre",()=>{const now=data.items.find(i=>i.id===x.id);if(now)change(now,{done:false,page:0,ep:0})},"Remettre dans la liste à lire ?"));s.className="spine";s.style.background=tintsBook[i%5];s.style.height=140+(i%3)*20+"px";shelf.append(s)})}
+else shelf=wall([...done].reverse(),sheetFor);
 const left=el("div");if(kind!=="film")left.append(box("En ce moment",...(current.length?current.map(card):[el("p",book?"Aucun livre en cours.":"Aucune série en cours.")])));
 left.append(box(book?"À lire":"À voir",...(todo.length?todo.map(card):[el("p","Rien pour le moment.")]),add));
 const right=box(book?"Lus":kind==="film"?"Vus":"Terminées",done.length?shelf:el("p","L’étagère est vide."));
@@ -56,4 +57,4 @@ for(const[n,i]of[["Artiste",artist],["Date",date],["Heure (facultatif)",time],["
 artist.required=date.required=true;form.append(ok);form.onsubmit=e=>{e.preventDefault();if(artist.value.trim())add_({k:"concert",list:"Concert",title:artist.value.trim(),date:date.value,time:time.value,place:place.value.trim()})};
 const next_=all.filter(x=>x.date>=t),past=all.filter(x=>x.date<t).reverse();
 const grid=el("div");grid.className="cgrid";const left=el("div");left.append(box("À venir",...(next_.length?next_.map(card):[el("p","Aucun concert prévu.")])),box("Nouveau concert",form));
-grid.append(left,box("Déjà vus",...(past.length?past.map(card):[el("p","Rien pour le moment.")])));return grid}
+grid.append(left,box("Déjà vus",past.length?wall(past,sheetFor):el("p","Rien pour le moment.")));return grid}
