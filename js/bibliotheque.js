@@ -22,7 +22,7 @@ popup(x.title,[["Saison",season],["Épisode",ep]],"Enregistrer",()=>{const now=d
 // Case « Déjà vu » à l'ajout, avec la date (aujourd'hui par défaut).
 function seenPick(){const box=el("div"),line=el("label"),chk=el("input"),label=el("label","Vu le"),date=field("","date",day(0));
 box.className="seenpick";line.className="calrow";chk.type="checkbox";line.append(chk,el("span","Déjà vu"));label.className="fl";date.removeAttribute("placeholder");date.removeAttribute("aria-label");date.max=day(0);label.append(date);label.hidden=true;
-chk.onchange=()=>{label.hidden=!chk.checked};box.append(line,label);return{box,read:()=>chk.checked?{done:true,seen:date.value||day(0)}:{}}}
+chk.onchange=()=>{label.hidden=!chk.checked};box.append(line,label);return{box,read:()=>chk.checked?{done:true,seen:date.value||day(0),filed:day(0)}:{}}}
 
 // Découpe une liste en pages ; la page choisie est gardée d'un affichage à l'autre.
 const pageOf={};
@@ -68,9 +68,9 @@ const info=x=>book?x.page+(x.total?" / "+x.total:"")+" pages":serie?"Saison "+x.
 const step=x=>{if(book)change(x,{page:x.total?Math.min(x.page+10,x.total):x.page+10});else change(x,nextEpisode(x))};
 const card=x=>{const d=el("div");d.className="media";const n=el("b",x.title);if(x.meta?.poster||x.meta?.cover){d.classList.add("with-poster");d.append(artwork(x.meta))}d.append(n);if(x.by)d.append(el("small",x.by));
 if(book){const pages=act(info(x)+" ✎",()=>pickPages(x),"pick");pages.title="Modifier les pages";d.append(pages)}if(serie){const pick=act((x.ep>0?"Saison "+x.season+" · Épisode "+x.ep:"Choisir la saison et l’épisode")+" ✎",()=>pickEpisode(x),"pick");pick.title="Choisir la saison et l’épisode";d.append(pick)}if(book&&x.total){const p=el("progress");p.max=x.total;p.value=x.page;d.append(p)}
-const r=el("div");r.className="r";if(book)r.append(act("+ 10 pages",()=>step(x),"p"));if(serie){if(nextEpisode(x))r.append(act(x.ep>0?"+ 1 épisode":"Commencer",()=>step(x),"p"));if(x.ep>0&&hasNextSeason(x))r.append(act("Saison suivante",()=>change(x,{season:x.meta?.seasons?.find(v=>v.n>x.season)?.n||x.season+1,ep:1})))}
+const r=el("div");r.className=serie&&current.includes(x)?"r oneline":"r";if(book)r.append(act("+ 10 pages",()=>step(x),"p"));if(serie){if(nextEpisode(x))r.append(act(x.ep>0?"+ 1 épisode":"Commencer",()=>step(x),"p"));if(x.ep>0&&hasNextSeason(x))r.append(act("Saison suivante",()=>change(x,{season:x.meta?.seasons?.find(v=>v.n>x.season)?.n||x.season+1,ep:1})))}
 if(x.meta)r.append(act("Fiche",()=>sheetFor(x)));else if(book)r.append(act("Relier à Google Books",()=>searchBook(x)));else if(tmdbKey())r.append(act("Relier à TMDB",()=>searchTmdb(kind,x)));
-r.append(act(book?"J’ai fini":serie?"Série terminée":"J’ai vu",()=>change(x,book?{done:true}:{done:true,seen:day(0)})),act("Retirer",()=>change(x,{del:true})));d.append(r);return d};
+r.append(act(book?"J’ai fini":serie?"Série terminée":"J’ai vu",()=>change(x,book?{done:true}:{done:true,seen:day(0),...(serie?{filed:day(0)}:{})})),act("Retirer",()=>change(x,{del:true})));d.append(r);return d};
 const add=act("+ Ajouter "+(book?"un livre":kind==="film"?"un film":"une série"),()=>addMedia(kind),"wide");
 const shelf=book?paged("book-vus",[...done].reverse(),24,part=>wall(part,sheetFor)):seenShelf(kind,done);
 let adder=add;if(book){const scan=scanIcon();scan.onclick=()=>scanBook();adder=el("div");adder.className="addline";adder.append(add,scan)}
@@ -79,7 +79,7 @@ left.append(box(book?"À lire":"À voir",...(todo.length?[paged(kind+"-voir",tod
 const right=box(book?"Lus":kind==="film"?"Vus":"Terminées",done.length?shelf:el("p","L’étagère est vide."));
 // Les menus se placent sur la ligne du titre.
 if(!book&&done.length){const head=el("div");head.className="vushead";head.append(right.querySelector("h2"),shelf.firstChild);right.prepend(head)}
-const grid=el("div");grid.className="cgrid"+(kind==="film"?" equal":"");grid.append(left,right);if(book){const g=el("small","Données et couvertures : Google Books.");g.className="credit";return[seg,grid,g]}refreshTmdb();
+const grid=el("div");grid.className="cgrid"+(book?"":" equal");grid.append(left,right);if(book){const g=el("small","Données et couvertures : Google Books.");g.className="credit";return[seg,grid,g]}refreshTmdb();
 const credit=el("small",tmdbKey()?"This product uses the TMDB API but is not endorsed or certified by TMDB.":"Ajoute ta clé TMDB dans config.js pour afficher les affiches et les infos.");credit.className="credit";return[findBar(kind,seg),grid,credit]}
 
 function concerts(box){const t=day(0),all=of("concert").sort((a,b)=>a.date.localeCompare(b.date));

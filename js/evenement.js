@@ -55,6 +55,8 @@ const colour=colorPicker(ev?v.colorId:fromTask[v.color]||"");
 if(v.alert==="autre"){const o=el("option","Personnalisée (conservée)");o.value="autre";alerte.append(o);alerte.value="autre"}
 const several=ev&&old.last>old.date;
 const submit=el("button",action);submit.className="p";const acts=el("div");acts.className="acts";acts.append(btn("Annuler",()=>dlg.close()),submit);
+if(ev){const remove=btn("Supprimer",()=>popup("Supprimer l’événement ?",[],"Supprimer",()=>deleteEvent(ev,dlg,status,[remove,submit]),
+"« "+(old.title||"Sans titre")+" » sera supprimé de Google Agenda."+(ev.recurringEventId?" Seule cette date sera supprimée.":"")));remove.className="danger";acts.append(remove)}
 form.append(el("h2",heading),lab("Titre",title),colour.box,lab("Date",date),...(several?[lab("Date de fin",last)]:[]),pair(lab("Début",start),lab("Fin",end)),el("small","Sans heure de début, l’événement dure toute la journée."),ev&&ev.recurringEventId?el("small","Événement répété : seule cette date sera modifiée."):lab("Répéter",rep),lab("Alerte",alerte),lab("Lieu",place),lab("Notes",notes),status,acts);
 form.onsubmit=async e=>{e.preventDefault();if(submit.disabled)return;submit.disabled=true;status.textContent=ev?"Enregistrement…":"Ajout en cours…";
 try{if(!token)token=await askGoogle();if(!dlg.open)return;
@@ -70,3 +72,12 @@ if(!r.ok)throw Error("Google a refusé "+(ev?"la modification":"l’ajout")+" ("
 dlg.close();gmsg="";say(ev?"Événement modifié dans Google Agenda.":"Événement ajouté à Google Agenda.");loadEvents()}
 catch(err){status.textContent=err instanceof TypeError?"Agenda injoignable.":err.message;submit.disabled=false}};
 dlg.onclose=()=>dlg.remove();dlg.append(form);document.body.append(dlg);dlg.showModal()}
+
+// Suppression, toujours après confirmation. Pour un événement répété, seule la date ouverte est supprimée.
+async function deleteEvent(ev,dlg,status,buttons){buttons.forEach(b=>b.disabled=true);status.textContent="Suppression…";
+try{if(!token)token=await askGoogle();
+const r=await fetch("https://www.googleapis.com/calendar/v3/calendars/"+encodeURIComponent(ev.calId||"primary")+"/events/"+encodeURIComponent(ev.id),{method:"DELETE",headers:{Authorization:"Bearer "+token}});
+if(r.status===401){token=null;throw Error("Accès expiré : appuie de nouveau sur Supprimer.")}
+if(!r.ok&&r.status!==410)throw Error("Google a refusé la suppression ("+r.status+").");
+events=events.filter(e=>!(e.id===ev.id&&e.calId===ev.calId));dlg.close();gmsg="";say("Événement supprimé de Google Agenda.");agenda();loadEvents()}
+catch(err){status.textContent=err instanceof TypeError?"Agenda injoignable.":err.message;buttons.forEach(b=>b.disabled=false)}}

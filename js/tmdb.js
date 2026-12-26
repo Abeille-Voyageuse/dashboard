@@ -13,7 +13,7 @@ const names=(a,n)=>(a||[]).slice(0,n).map(p=>p.name),fr=j["watch/providers"]?.re
 return{poster:j.poster_path||"",year:(j.release_date||j.first_air_date||"").slice(0,4),overview:j.overview||"",genres:names(j.genres,3),runtime:j.runtime||0,score:j.vote_count?Math.round(j.vote_average*10)/10:0,
 people:names(film?j.credits?.crew?.filter(p=>p.job==="Director"):j.created_by,3),cast:names(j.credits?.cast,5),providers:names(fr?.flatrate,6),
 offers:{all:true,sub:offer(fr?.flatrate),free:offer([...(fr?.free||[]),...(fr?.ads||[])]),rent:offer(fr?.rent),buy:offer(fr?.buy),link:fr?.link||""},
-seasons:film?[]:(j.seasons||[]).filter(s=>s.season_number>0&&s.episode_count>0).map(s=>({n:s.season_number,count:s.episode_count})),fetched:Date.now()}}
+seasons:film?[]:(j.seasons||[]).filter(s=>s.season_number>0&&s.episode_count>0).map(s=>({n:s.season_number,count:s.episode_count,air:s.air_date||""})),fetched:Date.now()}}
 
 // Recherche par titre. Sans « target », ajoute une fiche ; avec, relie une fiche existante.
 function searchTmdb(kind,target){const dlg=el("dialog"),box=el("div"),input=field("Titre à chercher","search",target?.title||""),list=el("div"),status=el("p");
@@ -51,11 +51,11 @@ if(!any)box.append(el("p","Aucune offre connue."));
 if(o.link){const a=el("a","Voir les offres");a.href=o.link;a.target="_blank";a.rel="noopener";box.append(a)}}}
 const current=()=>data.items.find(i=>i.id===x.id),apply=patch=>{dlg.close();const now=current();if(now)change(now,patch)};
 const acts=el("div");acts.className="acts";acts.append(btn(seen?"Annuler":"Fermer",()=>dlg.close()));
-if(concert)acts.append(btn("Retirer",()=>apply({del:true})));else if(x.done)acts.append(btn("Remettre",()=>apply({...rate.read(),seen:"",done:false,page:0,season:1,ep:0})));
+if(concert)acts.append(btn("Retirer",()=>apply({del:true})));else if(x.done)acts.append(btn("Remettre",()=>apply({...rate.read(),seen:"",filed:"",done:false,page:0,season:1,ep:0})));
 // Titre trouvé par la recherche : il n'est pas encore dans la liste.
 const save=patch=>{if(!x.fresh)return apply(patch);dlg.close();const{fresh,...item}=x;if(!of(x.k).some(i=>i.tmdb===x.tmdb))add_({...item,...patch})};
 if(x.fresh)acts.append(btn("Ajouter à voir",()=>save({})));
-if(rate){const b=btn(seen?"Enregistrer":"Marquer vu",()=>save(seen?read():{...read(),done:true}));b.className="p";acts.append(b)}
+if(rate){const b=btn(seen?"Enregistrer":"Marquer vu",()=>save(seen?read():{...read(),done:true,...(x.k==="serie"?{filed:day(0)}:{})}));b.className="p";acts.append(b)}
 box.append(acts);dlg.onclose=()=>dlg.remove();if(!seen)dlg.onpointerdown=e=>{if(e.target===dlg)dlg.close()};dlg.append(box);document.body.append(dlg);dlg.showModal();dlg.scrollTop=0}
 
 // Épisode suivant, en passant à la saison d'après ; null s'il n'y en a plus.
@@ -63,8 +63,33 @@ function nextEpisode(x){const s=x.meta?.seasons||[];if(!x.ep)return{season:x.sea
 const i=s.findIndex(v=>v.n===x.season);if(i<0||x.ep<s[i].count)return{ep:x.ep+1};return s[i+1]?{season:s[i+1].n,ep:1}:null}
 const hasNextSeason=x=>!x.meta?.seasons?.length||x.meta.seasons.some(v=>v.n>x.season);
 
-// Met à jour les fiches de plus de 7 jours (nouvelles saisons, plateformes).
-const checked=new Set();
-async function refreshTmdb(){if(!tmdbKey())return;const old=data.items.filter(x=>x.tmdb&&!x.del&&!checked.has(x.id)&&(Date.now()-(x.meta?.fetched||0)>7*864e5||(x.k!=="book"&&!x.meta?.offers?.all)));if(!old.length)return;
-old.forEach(x=>checked.add(x.id));const fresh=[];for(const x of old){try{fresh.push([x.id,await tmdbMeta(x.k,x.tmdb)])}catch{}}
-if(!fresh.length)return;await queue;for(const[id,meta]of fresh){const x=data.items.find(i=>i.id===id);if(x&&!x.del)Object.assign(x,{meta,u:Date.now()})}render();sync()}
+// Retour d’une série terminée : une saison a commencé APRÈS le jour où elle a été classée (« filed »).
+// Renvoie les champs à modifier, ou null. La position est gardée ; sans suivi, tout ce qui précède est considéré vu.
+function comeback(x,today){const s=x.meta?.seasons||[];if(!x.done||!x.filed)return null;
+const fresh=s.find(v=>v.air&&v.air>x.filed&&v.air<=today&&!(x.ep>0&&(x.season>v.n||x.season===v.n&&x.ep>=v.count)));
+if(!fresh)return null;const before=x.ep>0?null:s.filter(v=>v.n<fresh.n).at(-1);
+return{done:false,filed:"",...(before?{season:before.n,ep:before.count}:{})}}
+
+// Met à jour les fiches de plus de 7 jours (nouvelles saisons, plateformes), puis ramène les séries concernées.
+const checked=new Map(),WEEK=7*864e5;let refreshing=false;
+const outdated=x=>Date.now()-(x.meta?.fetched||0)>WEEK||(x.k!=="book"&&!x.meta?.offers?.all)||(x.k==="serie"&&!!x.meta?.seasons?.some(v=>v.air===undefined));
+// Une mise à jour automatique d’une série avance à peine son horodatage : une action faite sur un autre appareil l’emporte.
+const auto=(x,patch)=>Object.assign(x,patch,{u:x.k==="serie"?x.u+1:Date.now()});
+async function refreshTmdb(){if(!tmdbKey()||refreshing)return;refreshing=true;
+try{await queue;let changed=false;
+const old=data.items.filter(x=>x.tmdb&&!x.del&&Date.now()-(checked.get(x.id)||0)>36e5&&outdated(x)),got=[];
+for(const x of old){checked.set(x.id,Date.now());try{got.push([x.id,await tmdbMeta(x.k,x.tmdb)])}catch{}}
+await queue;
+for(const[id,meta]of got){const x=data.items.find(i=>i.id===id);if(!x||x.del)continue;
+// Réponse incomplète : on garde les saisons déjà connues.
+if(x.k==="serie"){const known=x.meta?.seasons||[];if(meta.seasons.length<known.length||!meta.seasons.length)meta.seasons=known;
+if(!meta.poster)meta.poster=x.meta?.poster||""}
+auto(x,{meta});changed=true}
+const today=day(0),back=[];
+for(const x of data.items){if(x.k!=="serie"||x.del||!x.done||!x.tmdb)continue;
+// Classée avant cette nouveauté : on part d’aujourd’hui, pour qu’elle ne revienne pas à tort.
+if(!x.filed){auto(x,{filed:today});changed=true;continue}
+if(Date.now()-(x.meta?.fetched||0)>WEEK)continue;
+const patch=comeback(x,today);if(patch){auto(x,patch);back.push(x.title);changed=true}}
+if(changed){render();sync();if(back.length)say("De retour dans « En ce moment » : "+back.join(", ")+".")}}
+finally{refreshing=false}}

@@ -153,3 +153,9 @@ h1[data-ico]::before{width:1.2em;height:1.2em;margin-right:.3em;vertical-align:-
 .pop form.dg-form{padding:0}.dg-form select{min-height:48px}
 .pop .results>div{display:flex;flex-direction:column;flex:none;gap:2px}
 .pop .result .poster.square{width:56px;align-self:center}
+/* Événements cliquables de « Mon programme ». */
+.slot.edit{cursor:pointer}.slot.edit:focus-visible{outline:3px solid #1f4d3a;outline-offset:2px}
+.pop .acts button.danger{color:#a3122a;border-color:#a3122a}
+/* Séries en cours : tous les boutons sur une seule ligne, dont la taille suit la largeur du bloc. */
+.media .r.oneline{container-type:inline-size;flex-wrap:nowrap;gap:clamp(2px,1cqw,6px);width:100%;justify-self:stretch}
+.media .r.oneline button{flex:1 1 auto;min-width:0;white-space:nowrap;padding:0 clamp(2px,1.1cqw,12px);font-size:clamp(7.5px,2.8cqw,13px)}
