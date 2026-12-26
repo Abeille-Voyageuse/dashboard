@@ -137,3 +137,19 @@ h1[data-ico]::before{width:1.2em;height:1.2em;margin-right:.3em;vertical-align:-
 @media(prefers-reduced-motion:no-preference){.findline{transition:width .35s cubic-bezier(.2,.8,.2,1)}}
 @media(max-width:700px){.finder.open{width:100%}.finder.open .findline,.finder.open .findlist{width:100%}}
 .findline input:focus,.findline input:focus-visible{outline:none}.findline:focus-within{border-color:#1f4d3a}
+/* Disques : pochettes carrées, mentions Discogs. */
+.poster.square{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.media.with-poster>.dg-img{width:88px;grid-column:1;grid-row:1/span 4}
+.ph.square{display:flex;align-items:center;justify-content:center;padding:6px;overflow:hidden;overflow-wrap:anywhere;text-align:center;box-sizing:border-box;font:700 12px/1.3 Poppins,sans-serif;color:#142b05}
+.dg-wall{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.wall .dg-tile .poster{aspect-ratio:1}
+.dg-tile{display:flex;flex-direction:column;min-width:0}
+.dg-nom{font-size:12px;line-height:1.3;text-align:left;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dg-source{font-size:11px;color:#4d5c42;justify-self:start;align-self:flex-start}
+.dg-tile .dg-source{font-size:10px;line-height:1.3}
+.dg-zone{display:flex;flex-direction:column;gap:10px}
+.pop .poster.square{width:200px;flex:none;align-self:center}
+.dg-infos{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}.dg-infos dt{color:#4d5c42}.dg-infos dd{margin:0;overflow-wrap:anywhere}
+.pop form.dg-form{padding:0}.dg-form select{min-height:48px}
+.pop .results>div{display:flex;flex-direction:column;flex:none;gap:2px}
+.pop .result .poster.square{width:56px;align-self:center}

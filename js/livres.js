@@ -35,25 +35,28 @@ dlg.append(box);document.body.append(dlg);dlg.showModal();if(input.value)search(
 // Lecture du code-barres : fonction du navigateur si elle existe, sinon la bibliothèque ZXing.
 const ZXING="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
 let zxingLoad;const loadZxing=()=>zxingLoad||=new Promise((ok,ko)=>{const s=el("script");s.src=ZXING;s.onload=ok;s.onerror=()=>{zxingLoad=null;s.remove();ko(Error("Lecteur de code-barres indisponible."))};document.head.append(s)});
-async function barcodeReader(video){
-if(window.BarcodeDetector&&(await BarcodeDetector.getSupportedFormats()).includes("ean_13")){const d=new BarcodeDetector({formats:["ean_13"]});return async()=>(await d.detect(video)).map(c=>c.rawValue).find(isIsbn)}
+// Le même lecteur sert aux livres (ISBN) et aux disques : o précise les codes acceptés.
+async function barcodeReader(video,o){
+if(window.BarcodeDetector){const connus=await BarcodeDetector.getSupportedFormats();if(o.formats.every(f=>connus.includes(f))){const d=new BarcodeDetector({formats:o.formats});return async()=>(await d.detect(video)).map(c=>c.rawValue).find(o.valid)}}
 await loadZxing();const reader=new ZXing.MultiFormatReader(),canvas=el("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
-reader.setHints(new Map([[ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13]],[ZXing.DecodeHintType.TRY_HARDER,true]]));
+reader.setHints(new Map([[ZXing.DecodeHintType.POSSIBLE_FORMATS,o.formats.map(f=>ZXing.BarcodeFormat[f.toUpperCase()])],[ZXing.DecodeHintType.TRY_HARDER,true]]));
 return async()=>{if(!video.videoWidth)return;canvas.width=video.videoWidth;canvas.height=video.videoHeight;ctx.drawImage(video,0,0);
-try{const code=reader.decodeWithState(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(canvas)))).getText();return isIsbn(code)?code:undefined}catch{}}}
+try{const code=reader.decodeWithState(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(canvas)))).getText();return o.valid(code)?code:undefined}catch{}}}
 
-function scanBook(target){const dlg=el("dialog"),box=el("div"),view_=el("div"),video=el("video"),status=el("p","Ouverture de la caméra…");let stream,done=false;
+const scanBook=target=>scanCode({title:"Scanner un livre",manual:"Taper l’ISBN",hint:"tape l’ISBN",formats:["ean_13"],valid:isIsbn,found:code=>searchBook(target,code)});
+function scanCode(o){const dlg=el("dialog"),box=el("div"),view_=el("div"),video=el("video"),status=el("p","Ouverture de la caméra…");let stream,done=false;
 dlg.className="pop";box.className="box";view_.className="viewfinder";video.muted=true;video.autoplay=true;video.playsInline=true;status.setAttribute("role","status");
 const frame=el("div");frame.className="frame";view_.append(video,frame);
 const stop=()=>{done=true;stream?.getTracks().forEach(t=>t.stop())};
-const back=code=>{stop();dlg.close();searchBook(target,code)};
-const acts=el("div");acts.className="acts";acts.append(btn("Annuler",()=>dlg.close()),btn("Taper l’ISBN",()=>back("")));
-box.append(el("h2","Scanner un livre"),view_,status,acts);dlg.setAttribute("aria-label","Scanner un livre");dlg.onclose=()=>{stop();dlg.remove()};dlg.append(box);document.body.append(dlg);dlg.showModal();
-(async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280}}})}catch(e){status.textContent=e.name==="NotAllowedError"?"Autorise la caméra pour scanner, ou tape l’ISBN.":"Aucune caméra disponible. Tape l’ISBN.";return}
+const back=code=>{stop();dlg.close();o.found(code)};
+const acts=el("div");acts.className="acts";acts.append(btn("Annuler",()=>dlg.close()),btn(o.manual,()=>back("")));
+box.append(el("h2",o.title),view_,status,acts);dlg.setAttribute("aria-label",o.title);dlg.onclose=()=>{stop();dlg.remove()};dlg.append(box);document.body.append(dlg);dlg.showModal();
+const secours=" "+o.hint[0].toUpperCase()+o.hint.slice(1)+".";
+(async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280}}})}catch(e){status.textContent=e.name==="NotAllowedError"?"Autorise la caméra pour scanner, ou "+o.hint+".":"Aucune caméra disponible."+secours;return}
 if(done)return stop();video.srcObject=stream;
-try{await video.play();const read=await barcodeReader(video);status.textContent="Place le code-barres dans le cadre.";
+try{await video.play();const read=await barcodeReader(video,o);status.textContent="Place le code-barres dans le cadre.";
 while(!done){const code=await read();if(code&&!done)return back(code);await new Promise(r=>setTimeout(r,200))}}
-catch(e){if(!done)status.textContent=(e.message||"Lecture impossible.")+" Tape l’ISBN."}})()}
+catch(e){if(!done)status.textContent=(e.message||"Lecture impossible.")+secours}})()}
 
 // Correction des pages (elles varient d'une édition à l'autre).
 function pickPages(x){const page=number(x.page||0,0),total=number(x.total||0,0);
