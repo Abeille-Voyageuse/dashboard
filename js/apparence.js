@@ -5,7 +5,7 @@ const head=el("div");head.id="titlebar";const h1=document.querySelector("h1"),ht
 document.querySelector('[data-v="week"]').textContent="Ma semaine";$("plus").remove();
 const wide=(t,f)=>{const b=btn(t,f);b.className="wide";return b};
 const colors=["#fde3e9","#fdf0b4","#d6f6fb","#f4ddf4"];
-const gcal=d=>{const q=new URLSearchParams({action:"TEMPLATE"});if(d)q.set("dates",d.replaceAll("-","")+"/"+next(d,"jour").replaceAll("-",""));window.open("https://calendar.google.com/calendar/render?"+q,"_blank","noopener")};
+const gcal=d=>eventPopup({date:d});
 const clock=t=>{const[h,m]=t.split(":");return +h+" h"+(m==="00"?"":" "+m)};
 const hm=e=>e.start.date?"Journée":clock(new Date(e.start.dateTime).toTimeString().slice(0,5));
 let offset=0,pickList="",chosen="";

@@ -87,3 +87,8 @@ dialog.pop::backdrop{background:#142b0566}
 .pop .results{display:flex;flex-direction:column;gap:6px;max-height:45vh;overflow-y:auto}.pop .result{justify-content:flex-start;gap:12px;text-align:left;border-radius:14px;padding:6px 10px;flex:none;background:#fff}.result img,.result i{width:44px;height:66px;flex:none;border-radius:6px}.result i{background:#e8ead8}
 .poster{border-radius:12px;object-fit:cover;background:#e8ead8}.media.with-poster{display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:14px;align-content:start;justify-items:start}.media.with-poster>.poster{width:88px;height:132px;grid-row:1/span 3}.media.with-poster>*{grid-column:2}.media.with-poster>.poster{grid-column:1}.media.with-poster>.r{grid-column:1/-1;margin-top:6px}
 .poster.big{width:160px;height:240px;align-self:center;flex:none}.credit{display:block;margin-top:14px}
+/* La navigation reste à la même place d'une page à l'autre, alignée sur le titre. */
+html{scrollbar-gutter:stable}
+#titlebar{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:flex-start}
+#titlebar>div:first-child{min-height:72px}
+@media(min-width:1232px){#titlebar{flex-direction:row;justify-content:space-between}#titlebar>#bar{flex-wrap:nowrap;margin-top:1px}}
