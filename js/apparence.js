@@ -28,7 +28,7 @@ const get=async path=>{const r=await fetch("https://www.googleapis.com/calendar/
 try{let cals,warn="";try{cals=(await get("users/me/calendarList?maxResults=250")).filter(c=>c.primary||c.selected)}
 catch(err){if(err.status!==403)throw err;cals=[{id:"primary",primary:true,accessRole:"owner"}];warn="Agendas partagés non lus : "+err.message}
 const res=await Promise.allSettled(cals.map(async c=>(await get("calendars/"+encodeURIComponent(c.id)+"/events?"+q)).map(e=>({...e,calId:c.id,calName:c.summaryOverride||c.summary,calColor:c.primary?"":c.backgroundColor,readOnly:!["owner","writer"].includes(c.accessRole)}))));
-if(run!==loadRun)return;const bad=res.filter(r=>r.status==="rejected");if(bad.length===res.length)throw bad[0].reason;
+if(run!==loadRun)return;myCals=cals;const bad=res.filter(r=>r.status==="rejected");if(bad.length===res.length)throw bad[0].reason;
 if(bad.length)warn="Certains agendas n’ont pas pu être lus.";const at=e=>+new Date(e.start.dateTime||e.start.date+"T00:00");
 events=res.flatMap(r=>r.value||[]).sort((x,y)=>at(x)-at(y));gmsg=warn}
 catch(err){if(run!==loadRun)return;if(err.status===401){token=null;gmsg="Accès expiré, reconnecte-toi."}else gmsg=err.status?"Google ("+err.status+") : "+err.message:"Agenda injoignable."}agenda()};

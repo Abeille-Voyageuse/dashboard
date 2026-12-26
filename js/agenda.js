@@ -1,7 +1,9 @@
 // Google Agenda : lecture seule, le jeton reste en mémoire.
-let token,events=[],gmsg="";
+let token,events=[],gmsg="",myCals=[];
+// Agendas masqués sur le site : réglage synchronisé avec le reste.
+const hiddenCals=()=>layout().hideCals||[];
 const local=d=>new Date(d).toLocaleDateString("sv");
-function on_(e,d){return e.start.date?e.start.date<=d&&d<e.end.date:local(e.start.dateTime)<=d&&local(new Date(e.end.dateTime)-1)>=d}
+function on_(e,d){if(hiddenCals().includes(e.calId))return false;return e.start.date?e.start.date<=d&&d<e.end.date:local(e.start.dateTime)<=d&&local(new Date(e.end.dateTime)-1)>=d}
 function agenda(){$("agenda").hidden=view!=="today"&&view!=="week";$("google").textContent=token?"Actualiser":"Connecter Google Agenda";
 const rows=[];for(let n=0;n<(view==="week"?7:1);n++){const d=day(n);if(view==="week")rows.push(el("h2",new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})));
 const list=events.filter(e=>on_(e,d));list.forEach(e=>rows.push(el("p",(e.start.date?"Toute la journée":new Date(e.start.dateTime).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}))+" · "+(e.summary||"Sans titre"))));

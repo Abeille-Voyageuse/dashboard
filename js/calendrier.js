@@ -8,12 +8,19 @@ function pill(text,x,color){const p=el("div");p.className="ev";p.style.backgroun
 // Un événement Google s'ouvre au clic ou au clavier pour être modifié.
 function editable(p,e){if(e.calColor)p.title=e.calName;if(e.readOnly)return p;const open=()=>eventPopup({ev:e});p.classList.add("edit");p.tabIndex=0;p.setAttribute("role","button");p.title="Modifier"+(e.calColor?" ("+e.calName+")":"");p.onclick=open;
 p.onkeydown=k=>{if(k.key==="Enter"||k.key===" "){k.preventDefault();open()}};return p}
+// Pop-up pour afficher ou masquer chaque agenda.
+function calPicker(){const dlg=el("dialog"),box=el("div");dlg.className="pop";box.className="box";dlg.setAttribute("aria-label","Agendas affichés");box.append(el("h2","Agendas affichés"));
+for(const c of myCals){const row=el("label"),check=el("input"),dot=el("i");row.className="calrow";check.type="checkbox";check.checked=!hiddenCals().includes(c.id);
+check.onchange=()=>saveLayout({hideCals:check.checked?hiddenCals().filter(id=>id!==c.id):[...new Set([...hiddenCals(),c.id])]});
+dot.style.background=c.backgroundColor||"#d6f6fb";row.append(check,dot,el("span",c.summaryOverride||c.summary||"Mon agenda"));box.append(row)}
+const done=btn("Fermer",()=>dlg.close());done.className="p";box.append(done);dlg.onclose=()=>dlg.remove();dlg.append(box);document.body.append(dlg);dlg.showModal()}
 function calendar(){const days=calMode==="week"?[...Array(7)].map((_,n)=>day(monday()+n)):[day(calDay)],todayStr=day(0);
 const head=el("div");head.className="calhead";const label=el("h2",days.length>1?frd(days[0],{day:"numeric",month:"short"})+" – "+frd(days[6],{day:"numeric",month:"long"}):frd(days[0],{weekday:"long",day:"numeric",month:"long"}));
 const prev=btn("‹",()=>calMove(-1)),after=btn("›",()=>calMove(1));prev.setAttribute("aria-label","Précédent");after.setAttribute("aria-label","Suivant");
 const seg=el("div");seg.className="seg";for(const[m,t]of[["day","Jour"],["week","Semaine"]]){const b=btn(t,()=>{if(m==="day"&&calMode!=="day")calDay=offset?offset*7-dow():0;calMode=m;agenda()});b.className=calMode===m?"sel":"";seg.append(b)}
 const add=btn("+ Événement",()=>gcal(days.includes(todayStr)?todayStr:days[0]));add.className="p";
-head.append(label,prev,after,btn("Aujourd’hui",()=>{calDay=0;if(offset)calWeek(0);else agenda()}),seg,add);
+head.append(label,prev,after,btn("Aujourd’hui",()=>{calDay=0;if(offset)calWeek(0);else agenda()}),seg);
+if(myCals.length>1){const n=myCals.filter(c=>hiddenCals().includes(c.id)).length;head.append(btn(n?"Agendas ("+n+(n>1?" masqués)":" masqué)"):"Agendas",calPicker))}head.append(add);
 const grid=el("div");grid.className="cal";grid.style.gridTemplateColumns="52px repeat("+days.length+",minmax("+(days.length>1?"92px":"0")+",1fr))";
 grid.append(el("div"));for(const d of days){const h=el("div");h.className="dh"+(d===todayStr?" now":"");h.append(el("small",frd(d,{weekday:"short"}).replace(".","")),el("b",frd(d,{day:"numeric"})));grid.append(h)}
 const mine=tasks().filter(x=>x.week);

@@ -111,3 +111,4 @@ html{scrollbar-gutter:stable}
 .viewfinder .frame::after{content:"";position:absolute;left:-4%;right:-4%;top:50%;height:3px;border-radius:3px;background:#f4a6b8}
 
 .ev.edit,.ev.edit span{cursor:pointer}.ev.edit:focus-visible{outline:3px solid #1f4d3a;outline-offset:1px}.pop textarea{width:100%;min-height:80px;flex:none;resize:vertical;font-family:inherit;padding:10px;border-radius:12px}
+.calrow{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;overflow-wrap:anywhere}.pop .calrow input{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:#1f4d3a}.calrow i{width:14px;height:14px;border-radius:50%;flex:none}
