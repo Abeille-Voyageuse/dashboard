@@ -15,8 +15,8 @@ function removeFolder(f){if(!confirm("Supprimer « "+f.title+" » et ses sous-li
 for(const x of data.items){if(x.k==="liste"&&inside(x.title,f.title)){x.del=true;x.u=Date.now()}else if(!x.k&&!x.days&&inside(x.list||"",f.title)){x.list=INBOX;x.u=Date.now()}}pickList="";render();sync()}
 sidebar=function(){const t=day(0),every=of("liste").sort((a,b)=>(a.pos??999)-(b.pos??999)||a.title.localeCompare(b.title,"fr")),all=choosing?every:every.filter(x=>!x.off);
 const item=(v,label,n,color)=>{const b=btn("",()=>{pickList=v;render()});b.append(el("span",label),el("span",String(n)));if(v&&v[0]!=="@")b.dataset.folder=v;b.className="folder"+(pickList===v?" on":"");if(color)b.style.borderLeft="8px solid "+color;return b};
-const count=f=>tasks().filter(x=>inside(x.list,f)).length;
-const out=[["@today","Aujourd’hui",x=>x.date&&x.date<=t],["@done","Terminées",x=>x.done],["","Toutes",()=>1]].map(([v,l,f])=>item(v,l,tasks().filter(f).length));
+const count=f=>tasks().filter(x=>inside(x.list,f)&&shownIn(x,f)).length;
+const out=[["@today","Aujourd’hui",x=>x.date&&x.date<=t],["@done","Terminées",x=>x.done],["","Toutes",()=>1]].map(([v,l,f])=>item(v,l,tasks().filter(x=>f(x)&&shownIn(x,v)).length));
 const smarts=el("div");smarts.className="smarts";smarts.append(...out.splice(0));out.push(smarts,el("h2","Mes listes"));
 for(const f of all.filter(x=>!x.title.includes(" › "))){const subs=all.filter(x=>x.title.startsWith(f.title+" › ")),shut=folded.has(f.title);
 const line=el("div");line.className="line";const arrow=btn(shut?"▸":"▾",()=>{shut?folded.delete(f.title):folded.add(f.title);render()});arrow.className="mini";arrow.setAttribute("aria-label",(shut?"Déplier ":"Replier ")+f.title);arrow.setAttribute("aria-expanded",!shut);

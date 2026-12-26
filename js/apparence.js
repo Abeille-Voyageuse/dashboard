@@ -32,7 +32,7 @@ if(run!==loadRun)return;myCals=cals;const bad=res.filter(r=>r.status==="rejected
 if(bad.length)warn="Certains agendas n’ont pas pu être lus.";const at=e=>+new Date(e.start.dateTime||e.start.date+"T00:00");
 events=res.flatMap(r=>r.value||[]).sort((x,y)=>at(x)-at(y));gmsg=warn}
 catch(err){if(run!==loadRun)return;if(err.status===401){token=null;gmsg="Accès expiré, reconnecte-toi."}else gmsg=err.status?"Google ("+err.status+") : "+err.message:"Agenda injoignable."}agenda()};
-window.keep=x=>view!=="all"||(!pickList?true:pickList==="@today"?x.date&&x.date<=day(0):pickList==="@planned"?!!x.date:pickList==="@done"?x.done:x.list===pickList||x.list.startsWith(pickList+" › "));
+window.keep=x=>view!=="all"||shownIn(x,pickList)&&(!pickList?true:pickList==="@today"?x.date&&x.date<=day(0):pickList==="@planned"?!!x.date:pickList==="@done"?x.done:x.list===pickList||x.list.startsWith(pickList+" › "));
 const titles={today:"Ta journée, Inès",week:"Ma semaine",all:"Mes tâches",habits:"Mes habitudes",trash:"Corbeille",meals:"Mes repas",books:"Culture",music:"Musique"};
 const tasks=()=>data.items.filter(x=>!x.days&&!x.k&&!x.parent&&!x.del);
 function sidebar(){const lists=of("liste"),t=day(0),names=[...$("list").options].map(o=>o.value);
@@ -46,7 +46,7 @@ for(const[n,f]of G){const m=rows.filter(r=>f(data.items.find(x=>x.id===r.dataset
 const lookRender=render;render=function(){lookRender();$("app").dataset.view=view;h1.textContent=titles[view];sub.textContent=frd(day(0),{weekday:"long",day:"numeric",month:"long"});$("bar").hidden=!uid;filter.hidden=true;side.hidden=view!=="all";if(view==="today")$("add").hidden=true;sidebar();
 for(const row of $("items").children){const id=row.dataset.id;if(!id)continue;const d=btn("⋯",()=>row.classList.toggle("open"));d.className="dots";d.setAttribute("aria-label","Actions");row.children[1].after(d);
 if(id===chosen&&view==="all")row.classList.add("sel");row.children[1].onclick=()=>{chosen=id;render()}}
-if(view==="all")group();panel_();
+if(view==="all"&&pickList!=="@done")group();panel_();
 if(view==="today"){if(!$("items").querySelector("[data-id]"))$("items").replaceChildren(el("p","Rien de prévu aujourd’hui."));
 $("items").prepend(el("h2","À faire"));$("items").append(wide("+ Ajouter une tâche",()=>{view="all";render();$("title").focus()}));
 const t=day(0),hs=data.items.filter(x=>x.days&&!x.del),hive=el("div");hive.className="hive";
@@ -57,10 +57,10 @@ dockDash.setAttribute("aria-current","page")};
 const dock=el("nav");dock.id="dock";const sheet=el("div");sheet.className="sheet";
 const open_sheet=(title,list)=>{const same=sheet.classList.contains("show")&&sheet.dataset.t===title;sheet.dataset.t=title;sheet.replaceChildren(el("h2",title),...list.map(([t,f])=>btn(t,()=>{sheet.classList.remove("show");f()})));sheet.classList.toggle("show",!same)};
 const goto_=(v,id)=>()=>{if(!uid)return;view=v;render();if(id)$(id).focus()};
-const link=(t,h)=>{const a=el("a",t);a.href="../#"+h;return a};
+const link=(t,h)=>{const a=el("a",t);a.href="/abeille-voyageuse/#"+h;return a};
 const plus_=btn("+",()=>open_sheet("Ajouter",[["Un rappel",goto_("all","title")],["Un moment au calendrier",()=>gcal(day(0))],["Une habitude",goto_("habits","hname")],["Un livre, film ou série",goto_("books")]]));plus_.className="plus";plus_.setAttribute("aria-label","Ajouter");
 const dockDash=btn("Dashboard",goto_("today"));
-dock.append(link("Accueil","accueil"),link("Jeux","jeux"),plus_,dockDash,btn("Plus",()=>open_sheet("Plus",[["Pièce de théâtre",()=>location.href="../#theatre"],["e-Miel",()=>location.href="../#archives"],["Avent",()=>location.href="../#a-venir"],["Pollinisation",()=>polliniser()]])));
+dock.append(link("Accueil","accueil"),link("Jeux","jeux"),plus_,dockDash,btn("Plus",()=>open_sheet("Plus",[["Pièce de théâtre",()=>location.href="/abeille-voyageuse/#theatre"],["e-Miel",()=>location.href="/abeille-voyageuse/#archives"],["Avent",()=>location.href="/abeille-voyageuse/#a-venir"],["Pollinisation",()=>polliniser()]])));
 document.body.append(sheet,dock);
 // Icônes de la barre du bas.
 ["M3 11l9-8 9 8v10H3z","M3 7h18v11H3zM8 10v5M5.5 12.5h5",null,"M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z","M4 6h16M4 12h16M4 18h16"].forEach((d,i)=>{if(!d)return;dock.children[i].insertAdjacentHTML("afterbegin",'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="'+d+'"/></svg>')});

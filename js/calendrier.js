@@ -23,7 +23,7 @@ head.append(label,prev,after,btn("Aujourd’hui",()=>{calDay=0;if(offset)calWeek
 if(myCals.length>1){const n=myCals.filter(c=>hiddenCals().includes(c.id)).length;head.append(btn(n?"Agendas ("+n+(n>1?" masqués)":" masqué)"):"Agendas",calPicker))}head.append(add);
 const grid=el("div");grid.className="cal";grid.style.gridTemplateColumns="52px repeat("+days.length+",minmax("+(days.length>1?"92px":"0")+",1fr))";
 grid.append(el("div"));for(const d of days){const h=el("div");h.className="dh"+(d===todayStr?" now":"");h.append(el("small",frd(d,{weekday:"short"}).replace(".","")),el("b",frd(d,{day:"numeric"})));grid.append(h)}
-const mine=tasks().filter(x=>x.week);
+const mine=tasks().filter(x=>x.week&&!stored(x));
 const all=el("small","Journée");grid.append(all);for(const d of days){const cell=el("div");cell.className="allday";events.filter(e=>e.start.date&&on_(e,d)).forEach(e=>cell.append(editable(pill(e.summary||"Sans titre",null,evColor(e,e.calColor?e.calColor+"55":"#fdf0b4")),e)));mine.filter(x=>x.date===d&&!x.time).forEach(x=>cell.append(pill(x.title,x,x.color||"#fde3e9")));grid.append(cell)}
 const lists=days.map(d=>{const list=events.filter(e=>!e.start.date&&on_(e,d)).map(e=>{const a=new Date(e.start.dateTime),z=new Date(e.end.dateTime);return{s:day_(a)<d?0:mins(a),e:day_(z)>d?1440:mins(z),text:hm(e)+" "+(e.summary||"Sans titre"),color:evColor(e,e.calColor?e.calColor+"55":"#d6f6fb"),ev:e}});
 mine.filter(x=>x.date===d&&x.time).forEach(x=>{const[h,m]=x.time.split(":"),s=h*60+ +m,[eh,em]=(x.end||"").split(":");list.push({s,e:x.end&&x.end>x.time?eh*60+ +em:s+60,text:clock(x.time)+" "+x.title,x,color:x.color||"#fde3e9"})});return list.sort((a,b)=>a.s-b.s)});
