@@ -16,14 +16,22 @@ if(view==="week"){const nav=el("div");nav.className="r";const s=el("span",frd(da
 const go=n=>{offset+=n;events=[];agenda();if(token)loadEvents()};nav.append(btn("Semaine précédente",()=>go(-1)),s,btn("Semaine suivante",()=>go(1)));
 const grid=el("div");grid.className="week";for(let n=0;n<7;n++){const d=day(monday()+n),col=el("div");col.className="c";const l=frd(d,{weekday:"short",day:"numeric"}).replace(".","");col.append(el("h2",l[0].toUpperCase()+l.slice(1)));
 events.filter(e=>on_(e,d)).forEach((e,i)=>{const c=el("div",hm(e)+" "+(e.summary||"Sans titre"));c.className="chip";c.style.background=colors[i%4];col.append(c)});tasks().filter(x=>x.week&&x.date===d).forEach(x=>{const c=btn((x.time?clock(x.time)+" ":"")+x.title,()=>details(x));c.className="chip";c.style.background=(x.color||colors[0])+"80";if(x.done)c.style.textDecoration="line-through";col.append(c)});col.append(btn("+",()=>gcal(d)));grid.append(col)}out.push(nav,grid)}
-else{out.push(el("h2","Mon programme"));const list=events.filter(e=>on_(e,day(0)));list.forEach((e,i)=>{const r=el("div");r.className="slot";const t=el("span",e.summary||"Sans titre");t.style.background=evColor(e,colors[i%4]);r.append(el("b",hm(e)),t);out.push(r)});
+else{out.push(el("h2","Mon programme"));const list=events.filter(e=>on_(e,day(0)));list.forEach((e,i)=>{const r=el("div");r.className="slot";const t=el("span",e.summary||"Sans titre");t.style.background=evColor(e,e.calColor?e.calColor+"55":colors[i%4]);r.append(el("b",hm(e)),t);out.push(r)});
 if(token&&!list.length)out.push(el("p","Aucun événement."));out.push(wide("+ Ajouter un moment",()=>gcal(day(0))))}
 if(gmsg)out.push(el("p",gmsg));$("events").replaceChildren(...out)};
 document.querySelector("#agenda h2").remove();
-loadEvents=async function(){const a=new Date(day(monday())+"T00:00"),b=new Date(day(monday()+13)+"T00:00");
+// Lit tous les agendas cochés dans Google Agenda, y compris ceux partagés avec moi.
+let loadRun=0;
+loadEvents=async function(){const run=++loadRun,a=new Date(day(monday())+"T00:00"),b=new Date(day(monday()+13)+"T00:00");
 const q=new URLSearchParams({timeMin:a.toISOString(),timeMax:b.toISOString(),singleEvents:true,orderBy:"startTime",maxResults:250});
-try{const r=await fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events?"+q,{headers:{Authorization:"Bearer "+token}}),j=await r.json();
-if(r.status===401){token=null;gmsg="Accès expiré, reconnecte-toi."}else if(!r.ok)gmsg="Google ("+r.status+") : "+j.error.message;else{events=j.items;gmsg=""}}catch{gmsg="Agenda injoignable."}agenda()};
+const get=async path=>{const r=await fetch("https://www.googleapis.com/calendar/v3/"+path,{headers:{Authorization:"Bearer "+token}}),j=await r.json();if(!r.ok)throw{status:r.status,message:j.error.message};return j.items||[]};
+try{let cals,warn="";try{cals=(await get("users/me/calendarList?maxResults=250")).filter(c=>c.primary||c.selected)}
+catch(err){if(err.status!==403)throw err;cals=[{id:"primary",primary:true,accessRole:"owner"}];warn="Agendas partagés non lus : "+err.message}
+const res=await Promise.allSettled(cals.map(async c=>(await get("calendars/"+encodeURIComponent(c.id)+"/events?"+q)).map(e=>({...e,calId:c.id,calName:c.summaryOverride||c.summary,calColor:c.primary?"":c.backgroundColor,readOnly:!["owner","writer"].includes(c.accessRole)}))));
+if(run!==loadRun)return;const bad=res.filter(r=>r.status==="rejected");if(bad.length===res.length)throw bad[0].reason;
+if(bad.length)warn="Certains agendas n’ont pas pu être lus.";const at=e=>+new Date(e.start.dateTime||e.start.date+"T00:00");
+events=res.flatMap(r=>r.value||[]).sort((x,y)=>at(x)-at(y));gmsg=warn}
+catch(err){if(run!==loadRun)return;if(err.status===401){token=null;gmsg="Accès expiré, reconnecte-toi."}else gmsg=err.status?"Google ("+err.status+") : "+err.message:"Agenda injoignable."}agenda()};
 window.keep=x=>view!=="all"||(!pickList?true:pickList==="@today"?x.date&&x.date<=day(0):pickList==="@planned"?!!x.date:pickList==="@done"?x.done:x.list===pickList||x.list.startsWith(pickList+" › "));
 const titles={today:"Ta journée, Inès",week:"Ma semaine",all:"Mes tâches",habits:"Mes habitudes",trash:"Corbeille",meals:"Mes repas",books:"Culture",music:"Musique"};
 const tasks=()=>data.items.filter(x=>!x.days&&!x.k&&!x.parent&&!x.del);
