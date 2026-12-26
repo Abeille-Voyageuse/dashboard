@@ -40,18 +40,15 @@ const seenF={film:{},serie:{}};
 function seenShelf(kind,done){const f=seenF[kind],bar=el("div"),out=el("div");bar.className="filters";out.className="shelfout";
 const uniq=v=>[...new Set(v.flat().filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),"fr"));
 const menu=(key,name,opts)=>{const s=el("select");s.setAttribute("aria-label",name);for(const[v,t]of opts){const o=el("option",t);o.value=v;s.append(o)}s.value=f[key]||opts[0][0];if(s.selectedIndex<0){s.selectedIndex=0;delete f[key]}s.onchange=()=>{f[key]=s.value;pageOf[kind+"-vus"]=0;draw()};bar.append(s)};
-const dec=x=>x.meta?.year?String(Math.floor(x.meta.year/10)*10):"";
-menu("note","Note",[["","Toutes les notes"],...[5,4.5,4,3.5,3,2.5,2,1.5,1,.5].map(n=>[String(n),starText(n)]),["0","Sans note"]]);
-menu("dec","Décennie",[["","Décennie"],...uniq(done.map(dec)).reverse().map(d=>[d,"Années "+d])]);
+menu("note","Note",[["","Note"],...[5,4.5,4,3.5,3,2.5,2,1.5,1,.5].map(n=>[String(n),starText(n)]),["0","Sans note"]]);
 menu("genre","Genre",[["","Genre"],...uniq(done.map(x=>x.meta?.genres||[])).map(g=>[g,g])]);
-menu("plat","Plateforme",[["","Plateforme"],...uniq(done.map(x=>x.meta?.providers||[])).map(p=>[p,p])]);
 menu("tri","Trier par",[["vu","Vus récemment"],["sortie","Date de sortie"],["note","Ma note"],["tmdb","Note TMDB"],["titre","Titre"]]);
 const keys={vu:x=>x.seen||"",sortie:x=>x.meta?.year||"",note:x=>x.rating||0,tmdb:x=>x.meta?.score||0};
 function draw(){const tri=f.tri||"vu",key=keys[tri];
-const list=done.filter(x=>(!f.note||(x.rating||0)===+f.note)&&(!f.dec||dec(x)===f.dec)&&(!f.genre||x.meta?.genres?.includes(f.genre))&&(!f.plat||x.meta?.providers?.includes(f.plat))).reverse();
+const list=done.filter(x=>(!f.note||(x.rating||0)===+f.note)&&(!f.genre||x.meta?.genres?.includes(f.genre))).reverse();
 list.sort(tri==="titre"?(a,b)=>a.title.localeCompare(b.title,"fr"):(a,b)=>key(b)>key(a)?1:key(b)<key(a)?-1:0);
 out.replaceChildren(list.length?paged(kind+"-vus",list,24,part=>wall(part,sheetFor)):el("p","Aucun titre avec ces filtres."))}
-draw();const box=el("div");box.className="shelf";box.append(bar,out);return box}
+draw();const box=el("div");box.className="seenbox";box.append(bar,out);return box}
 
 function addMedia(kind){if(kind==="book")searchBook();else if(tmdbKey())searchTmdb(kind);else addManually(kind)}
 function addManually(kind){const book=kind==="book",serie=kind==="serie";
@@ -79,6 +76,8 @@ let adder=add;if(book){const scan=scanIcon();scan.onclick=()=>scanBook();adder=e
 const left=el("div");if(kind!=="film")left.append(box("En ce moment",...(current.length?[paged(kind+"-cours",current,5,part=>part.map(card))]:[el("p",book?"Aucun livre en cours.":"Aucune série en cours.")])));
 left.append(box(book?"À lire":"À voir",...(todo.length?[paged(kind+"-voir",todo,5,part=>part.map(card))]:[el("p","Rien pour le moment.")]),adder));
 const right=box(book?"Lus":kind==="film"?"Vus":"Terminées",done.length?shelf:el("p","L’étagère est vide."));
+// Les menus se placent sur la ligne du titre.
+if(!book&&done.length){const head=el("div");head.className="vushead";head.append(right.querySelector("h2"),shelf.firstChild);right.prepend(head)}
 const grid=el("div");grid.className="cgrid"+(kind==="film"?" equal":"");grid.append(left,right);if(book){const g=el("small","Données et couvertures : Google Books.");g.className="credit";return[seg,grid,g]}refreshTmdb();
 const credit=el("small",tmdbKey()?"This product uses the TMDB API but is not endorsed or certified by TMDB.":"Ajoute ta clé TMDB dans config.js pour afficher les affiches et les infos.");credit.className="credit";return[seg,grid,credit]}
 
