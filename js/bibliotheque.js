@@ -79,7 +79,7 @@ const right=box(book?"Lus":kind==="film"?"Vus":"Terminées",done.length?shelf:el
 // Les menus se placent sur la ligne du titre.
 if(!book&&done.length){const head=el("div");head.className="vushead";head.append(right.querySelector("h2"),shelf.firstChild);right.prepend(head)}
 const grid=el("div");grid.className="cgrid"+(kind==="film"?" equal":"");grid.append(left,right);if(book){const g=el("small","Données et couvertures : Google Books.");g.className="credit";return[seg,grid,g]}refreshTmdb();
-const credit=el("small",tmdbKey()?"This product uses the TMDB API but is not endorsed or certified by TMDB.":"Ajoute ta clé TMDB dans config.js pour afficher les affiches et les infos.");credit.className="credit";return[seg,grid,credit]}
+const credit=el("small",tmdbKey()?"This product uses the TMDB API but is not endorsed or certified by TMDB.":"Ajoute ta clé TMDB dans config.js pour afficher les affiches et les infos.");credit.className="credit";return[findBar(kind,seg),grid,credit]}
 
 function concerts(box){const t=day(0),all=of("concert").sort((a,b)=>a.date.localeCompare(b.date));
 const card=x=>{const d=el("div");d.className="media";const left=Math.round((new Date(x.date+"T12:00")-new Date(t+"T12:00"))/864e5);
