@@ -51,3 +51,7 @@ body:has(#login:not([hidden])) .menu{display:none}main:has(#login:not([hidden]))
 #dock button,#dock a{flex-direction:column;gap:2px}
 #login h1{margin-bottom:0}
 @media(min-width:701px){#login{background:#fff;border-radius:22px;padding:16px;max-width:440px;margin:70px auto 0;gap:10px}#login h1{text-align:center}#login .only-phone{display:none}}
+@media(max-width:700px){.menu{display:none!important}}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;height:48px;background:#fff;color:#142b05;text-align:left}input::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
+.pair>*{min-width:0;overflow:hidden}
+@media(max-width:999px){#app[data-view=all]>#detail{position:fixed;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;border-radius:0;margin:0;background:#f3f4e7;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 40px)}}
