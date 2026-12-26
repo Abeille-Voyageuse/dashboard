@@ -60,7 +60,7 @@ const goto_=(v,id)=>()=>{if(!uid)return;view=v;render();if(id)$(id).focus()};
 const link=(t,h)=>{const a=el("a",t);a.href="../#"+h;return a};
 const plus_=btn("+",()=>open_sheet("Ajouter",[["Un rappel",goto_("all","title")],["Un moment au calendrier",()=>gcal(day(0))],["Une habitude",goto_("habits","hname")],["Un livre, film ou série",goto_("books")]]));plus_.className="plus";plus_.setAttribute("aria-label","Ajouter");
 const dockDash=btn("Dashboard",goto_("today"));
-dock.append(link("Accueil","accueil"),link("Jeux","jeux"),plus_,dockDash,btn("Plus",()=>open_sheet("Plus",[["Pièce de théâtre",()=>location.href="../#theatre"],["e-Miel",()=>location.href="../#archives"],["Avent",()=>location.href="../#a-venir"]])));
+dock.append(link("Accueil","accueil"),link("Jeux","jeux"),plus_,dockDash,btn("Plus",()=>open_sheet("Plus",[["Pièce de théâtre",()=>location.href="../#theatre"],["e-Miel",()=>location.href="../#archives"],["Avent",()=>location.href="../#a-venir"],["Pollinisation",()=>polliniser()]])));
 document.body.append(sheet,dock);
 // Icônes de la barre du bas.
 ["M3 11l9-8 9 8v10H3z","M3 7h18v11H3zM8 10v5M5.5 12.5h5",null,"M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z","M4 6h16M4 12h16M4 18h16"].forEach((d,i)=>{if(!d)return;dock.children[i].insertAdjacentHTML("afterbegin",'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="'+d+'"/></svg>')});
