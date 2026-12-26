@@ -19,7 +19,7 @@ season=el("select");ep=el("select");const fill=val=>options(ep,"Épisode",[...Ar
 options(season,"Saison",list.map(v=>v.n),x.season||1);fill(x.ep||1);season.onchange=()=>fill(1)}
 popup(x.title,[["Saison",season],["Épisode",ep]],"Enregistrer",()=>{const now=data.items.find(i=>i.id===x.id);if(now)change(now,{season:+season.value,ep:+ep.value})},"Où en es-tu ?")}
 
-function addMedia(kind){if(kind!=="book"&&tmdbKey())searchTmdb(kind);else addManually(kind)}
+function addMedia(kind){if(kind==="book")searchBook();else if(tmdbKey())searchTmdb(kind);else addManually(kind)}
 function addManually(kind){const book=kind==="book",serie=kind==="serie";
 const title=field("","text"),by=field("","text"),total=number("",0);for(const i of[title,by])i.removeAttribute("placeholder");title.required=true;title.pattern=".*\\S.*";
 const rows=[["Titre",title],[book?"Autrice ou auteur (facultatif)":"Réalisation ou plateforme (facultatif)",by]];if(book)rows.push(["Nombre de pages (facultatif)",total]);
@@ -33,18 +33,18 @@ const act=(t,f,c)=>{const b=btn(t,f);if(c)b.className=c;return b};
 const current=all.filter(x=>!x.done&&(book?x.page>0:serie&&x.ep>0)),todo=all.filter(x=>!x.done&&!current.includes(x)),done=all.filter(x=>x.done);
 const info=x=>book?x.page+(x.total?" / "+x.total:"")+" pages":serie?"Saison "+x.season+", épisode "+x.ep:"";
 const step=x=>{if(book)change(x,{page:x.total?Math.min(x.page+10,x.total):x.page+10});else change(x,nextEpisode(x))};
-const card=x=>{const d=el("div");d.className="media";const n=el("b",x.title);if(x.meta?.poster){d.classList.add("with-poster");d.append(poster(x.meta.poster))}d.append(n);if(x.by)d.append(el("small",x.by));
-if(book)d.append(el("span",info(x)));if(serie){const pick=act((x.ep>0?"Saison "+x.season+" · Épisode "+x.ep:"Choisir la saison et l’épisode")+" ✎",()=>pickEpisode(x),"pick");pick.title="Choisir la saison et l’épisode";d.append(pick)}if(book&&x.total){const p=el("progress");p.max=x.total;p.value=x.page;d.append(p)}
+const card=x=>{const d=el("div");d.className="media";const n=el("b",x.title);if(x.meta?.poster||x.meta?.cover){d.classList.add("with-poster");d.append(artwork(x.meta))}d.append(n);if(x.by)d.append(el("small",x.by));
+if(book){const pages=act(info(x)+" ✎",()=>pickPages(x),"pick");pages.title="Modifier les pages";d.append(pages)}if(serie){const pick=act((x.ep>0?"Saison "+x.season+" · Épisode "+x.ep:"Choisir la saison et l’épisode")+" ✎",()=>pickEpisode(x),"pick");pick.title="Choisir la saison et l’épisode";d.append(pick)}if(book&&x.total){const p=el("progress");p.max=x.total;p.value=x.page;d.append(p)}
 const r=el("div");r.className="r";if(book)r.append(act("+ 10 pages",()=>step(x),"p"));if(serie){if(nextEpisode(x))r.append(act(x.ep>0?"+ 1 épisode":"Commencer",()=>step(x),"p"));if(x.ep>0&&hasNextSeason(x))r.append(act("Saison suivante",()=>change(x,{season:x.meta?.seasons?.find(v=>v.n>x.season)?.n||x.season+1,ep:1})))}
-if(x.meta)r.append(act("Fiche",()=>sheetFor(x)));else if(!book&&tmdbKey())r.append(act("Relier à TMDB",()=>searchTmdb(kind,x)));
+if(x.meta)r.append(act("Fiche",()=>sheetFor(x)));else if(book)r.append(act("Relier à Google Books",()=>searchBook(x)));else if(tmdbKey())r.append(act("Relier à TMDB",()=>searchTmdb(kind,x)));
 r.append(act(book?"J’ai fini":serie?"Série terminée":"J’ai vu",()=>change(x,{done:true})),act("Retirer",()=>change(x,{del:true})));d.append(r);return d};
 const add=act("+ Ajouter "+(book?"un livre":kind==="film"?"un film":"une série"),()=>addMedia(kind),"wide");
-let shelf;if(book){shelf=el("div");shelf.className="shelf";done.forEach((x,i)=>{const s=btn(x.title,()=>popup(x.title,[],"Remettre",()=>{const now=data.items.find(i=>i.id===x.id);if(now)change(now,{done:false,page:0,ep:0})},"Remettre dans la liste à lire ?"));s.className="spine";s.style.background=tintsBook[i%5];s.style.height=140+(i%3)*20+"px";shelf.append(s)})}
-else shelf=wall([...done].reverse(),sheetFor);
+const shelf=wall([...done].reverse(),sheetFor);
+let adder=add;if(book){const scan=scanIcon();scan.onclick=()=>scanBook();adder=el("div");adder.className="addline";adder.append(add,scan)}
 const left=el("div");if(kind!=="film")left.append(box("En ce moment",...(current.length?current.map(card):[el("p",book?"Aucun livre en cours.":"Aucune série en cours.")])));
-left.append(box(book?"À lire":"À voir",...(todo.length?todo.map(card):[el("p","Rien pour le moment.")]),add));
+left.append(box(book?"À lire":"À voir",...(todo.length?todo.map(card):[el("p","Rien pour le moment.")]),adder));
 const right=box(book?"Lus":kind==="film"?"Vus":"Terminées",done.length?shelf:el("p","L’étagère est vide."));
-const grid=el("div");grid.className="cgrid";grid.append(left,right);if(book)return[seg,grid];refreshTmdb();
+const grid=el("div");grid.className="cgrid";grid.append(left,right);if(book){const g=el("small","Données et couvertures : Google Books.");g.className="credit";return[seg,grid,g]}refreshTmdb();
 const credit=el("small",tmdbKey()?"This product uses the TMDB API but is not endorsed or certified by TMDB.":"Ajoute ta clé TMDB dans config.js pour afficher les affiches et les infos.");credit.className="credit";return[seg,grid,credit]}
 
 function concerts(box){const t=day(0),all=of("concert").sort((a,b)=>a.date.localeCompare(b.date));

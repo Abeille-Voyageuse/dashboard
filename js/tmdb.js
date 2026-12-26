@@ -35,9 +35,9 @@ dlg.append(box);document.body.append(dlg);dlg.showModal();if(target)search()}
 // Fiche détaillée. Pour un titre vu (ou un concert passé), on peut aussi le noter.
 function sheetFor(x){const m=x.meta,concert=x.k==="concert",seen=x.done||concert,dlg=el("dialog"),box=el("div");dlg.className="pop";box.className="box";dlg.setAttribute("aria-label",x.title);box.append(el("h2",x.title));
 const line=(...v)=>{const t=v.filter(Boolean).join(" · ");if(t)box.append(el("p",t))};
-if(concert)line(frd(x.date,{day:"numeric",month:"long",year:"numeric"}),x.time&&clock(x.time),x.place);else if(!m)line(x.by);
+if(concert)line(frd(x.date,{day:"numeric",month:"long",year:"numeric"}),x.time&&clock(x.time),x.place);else if(!m||x.k==="book")line(x.by,m?.publisher,x.total&&x.total+" pages");
 const rate=seen&&rater(x);if(rate)box.append(rate.box);
-if(m){if(m.poster){const i=poster(m.poster,"w342");i.classList.add("big");box.append(i)}
+if(m){if(m.poster||m.cover){const i=artwork(m,"w342");i.classList.add("big");box.append(i)}
 line(m.year,m.runtime&&Math.floor(m.runtime/60)+" h "+String(m.runtime%60).padStart(2,"0"),m.seasons.length&&m.seasons.length+(m.seasons.length>1?" saisons":" saison"),m.score&&"★ "+String(m.score).replace(".",",")+" / 10");
 line(...m.genres);if(m.overview)box.append(el("p",m.overview));
 for(const[t,v]of[[x.k==="film"?"Réalisation":"Création",m.people],["Avec",m.cast],["Par abonnement en France (source JustWatch)",m.providers]])if(v.length)box.append(el("b",t),el("p",v.join(", ")))}
