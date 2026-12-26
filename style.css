@@ -55,3 +55,23 @@ body:has(#login:not([hidden])) .menu{display:none}main:has(#login:not([hidden]))
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;height:48px;background:#fff;color:#142b05;text-align:left}input::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
 .pair>*{min-width:0;overflow:hidden}
 @media(max-width:999px){#app[data-view=all]>#detail{position:fixed;inset:0;z-index:5;overflow-y:auto;overscroll-behavior:contain;border-radius:0;margin:0;background:#f3f4e7;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 40px)}}
+@media(prefers-reduced-motion:no-preference){.menu-pop.born{animation:born .26s cubic-bezier(.2,1.3,.4,1)}@keyframes born{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}#login{transition:translate .35s cubic-bezier(.2,.8,.2,1)}}
+.mbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:flex-end;margin-bottom:16px}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.mtable{display:grid;grid-template-columns:96px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}.mtable h2{margin:0}.mtable input{width:100%;font-size:14px}.mtable input.filled{background:#fdf0b4}
+.mgrid .r{flex-wrap:nowrap;margin-bottom:6px}.mgrid label.r{margin:0;min-height:40px;min-width:0}.mgrid button.x{border:0;min-width:36px;padding:0;opacity:.6}
+@media(max-width:999px){.mgrid{grid-template-columns:minmax(0,1fr)}.mbar{justify-content:space-between}}
+@media(max-width:700px){.mtable{grid-template-columns:74px minmax(0,1fr) minmax(0,1fr);padding:12px;gap:6px;font-size:13px}.mtable input{padding:0 8px;font-size:16px}}
+@media(max-width:700px){#bar,#more{display:none!important}.sheet.show{max-height:70vh;overflow-y:auto}.sheet.show button{flex:0 0 auto}}
+.calbox{padding:16px;margin:0}.calhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.calhead h2{margin:0 auto 0 0;font-size:20px}.seg{display:flex;background:#eef0e0;border-radius:999px;padding:3px}.seg button{border:0;min-height:38px}.seg .sel{background:#fff}
+.calscroll{overflow-x:auto}.cal{display:grid;column-gap:4px}.dh{display:flex;flex-direction:column;align-items:center;background:#f3f4e7;border-radius:14px;padding:6px}.dh b{font:700 17px Poppins,sans-serif}.dh.now{background:#f4a6b8}
+.allday{display:flex;flex-direction:column;gap:3px;padding:6px 0;border-bottom:1px solid #e3e5d4;min-width:0}.cal>small{align-self:center;font-size:11px}
+.hours,.col{position:relative}.hours small{position:absolute;font-size:11px}.col{background:repeating-linear-gradient(#e3e5d4 0 1px,transparent 1px 48px);border-left:1px solid #eef0e0;min-width:0}.col.now{background-color:#f4a6b814}
+.ev{display:flex;gap:4px;align-items:flex-start;justify-content:space-between;border-radius:14px;padding:4px 8px;font-size:12px;line-height:1.35;overflow:hidden;box-shadow:0 1px 3px #142b051f;min-height:26px}.col .ev{position:absolute}.ev span{overflow:hidden;cursor:pointer;min-width:0}
+#app input.ring{padding:0;min-height:0;appearance:none;-webkit-appearance:none;flex:0 0 16px;width:16px;height:16px;border:2px solid #1f4d3a;border-radius:50%;background:#fff;cursor:pointer}#app input.ring:checked{background:#1f4d3a;box-shadow:inset 0 0 0 3px #fff}
+.nowline{position:absolute;left:0;right:0;height:2px;background:#d93025;z-index:2}.nowline::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#d93025}
+.cseg{display:inline-flex;margin-bottom:16px}.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start}.media{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid #e3e5d4}.media b{font:700 17px Poppins,sans-serif}.media progress{width:100%;accent-color:#1f4d3a}
+.shelf{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;border-bottom:6px solid #1f4d3a}.shelf .spine{width:46px;padding:8px 0;border:0;border-radius:6px 6px 0 0;writing-mode:vertical-rl;overflow:hidden;white-space:nowrap}
+@media(max-width:999px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.cform{display:flex;flex-direction:column;gap:8px}.cform input{width:100%}
+@media(max-width:700px){.cseg{display:flex}.cseg button{flex:1;padding:0 4px;font-size:12px}}

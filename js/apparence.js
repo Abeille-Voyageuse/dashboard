@@ -25,7 +25,7 @@ const q=new URLSearchParams({timeMin:a.toISOString(),timeMax:b.toISOString(),sin
 try{const r=await fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events?"+q,{headers:{Authorization:"Bearer "+token}}),j=await r.json();
 if(r.status===401){token=null;gmsg="Accès expiré, reconnecte-toi."}else if(!r.ok)gmsg="Google ("+r.status+") : "+j.error.message;else{events=j.items;gmsg=""}}catch{gmsg="Agenda injoignable."}agenda()};
 window.keep=x=>view!=="all"||(!pickList?true:pickList==="@today"?x.date&&x.date<=day(0):pickList==="@planned"?!!x.date:pickList==="@done"?x.done:x.list===pickList||x.list.startsWith(pickList+" › "));
-const titles={today:"Ta journée, Inès",week:"Ma semaine",all:"Mes tâches",habits:"Mes habitudes",trash:"Corbeille",meals:"Mes repas",books:"Bibliothèque",music:"Musique"};
+const titles={today:"Ta journée, Inès",week:"Ma semaine",all:"Mes tâches",habits:"Mes habitudes",trash:"Corbeille",meals:"Mes repas",books:"Culture",music:"Musique"};
 const tasks=()=>data.items.filter(x=>!x.days&&!x.k&&!x.parent&&!x.del);
 function sidebar(){const lists=of("liste"),t=day(0),names=[...$("list").options].map(o=>o.value);
 const all=[["","Toutes",x=>1],["@today","Aujourd’hui",x=>x.date&&x.date<=t],["@planned","Programmées",x=>x.date],["@done","Terminées",x=>x.done],...names.map(n=>[n,n,x=>x.list===n])];
@@ -50,7 +50,7 @@ const dock=el("nav");dock.id="dock";const sheet=el("div");sheet.className="sheet
 const open_sheet=(title,list)=>{const same=sheet.classList.contains("show")&&sheet.dataset.t===title;sheet.dataset.t=title;sheet.replaceChildren(el("h2",title),...list.map(([t,f])=>btn(t,()=>{sheet.classList.remove("show");f()})));sheet.classList.toggle("show",!same)};
 const goto_=(v,id)=>()=>{if(!uid)return;view=v;render();if(id)$(id).focus()};
 const link=(t,h)=>{const a=el("a",t);a.href="../#"+h;return a};
-const plus_=btn("+",()=>open_sheet("Ajouter",[["Un rappel",goto_("all","title")],["Un moment au calendrier",()=>gcal(day(0))],["Une habitude",goto_("habits","hname")],["Un livre",goto_("books")]]));plus_.className="plus";plus_.setAttribute("aria-label","Ajouter");
+const plus_=btn("+",()=>open_sheet("Ajouter",[["Un rappel",goto_("all","title")],["Un moment au calendrier",()=>gcal(day(0))],["Une habitude",goto_("habits","hname")],["Un livre, film ou série",goto_("books")]]));plus_.className="plus";plus_.setAttribute("aria-label","Ajouter");
 const dockDash=btn("Dashboard",goto_("today"));
 dock.append(link("Accueil","accueil"),link("Jeux","jeux"),plus_,dockDash,btn("Plus",()=>open_sheet("Plus",[["Pièce de théâtre",()=>location.href="../#theatre"],["e-Miel",()=>location.href="../#archives"],["Avent",()=>location.href="../#a-venir"]])));
 document.body.append(sheet,dock);

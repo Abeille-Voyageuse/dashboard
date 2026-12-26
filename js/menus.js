@@ -5,6 +5,7 @@ function show(s){if(s.disabled)return;if(owner===s)return shut();shut();owner=s;
 for(const o of s.options){const b=el("button",o.text,()=>{shut(true);if(s.value!==o.value){s.value=o.value;s.dispatchEvent(new Event("change",{bubbles:true}))}});b.type="button";b.setAttribute("role","option");b.setAttribute("aria-selected",o.value===s.value);pop.append(b)}
 (s.closest("dialog")||document.body).append(pop);const r=s.getBoundingClientRect(),below=innerHeight-r.bottom-12,up=below<200&&r.top>below;
 pop.style.maxHeight=Math.min(300,up?r.top-12:below)+"px";pop.style.minWidth=r.width+"px";pop.style.left=Math.max(8,Math.min(r.left,innerWidth-pop.offsetWidth-8))+"px";pop.style.top=(up?r.top-pop.offsetHeight-6:r.bottom+6)+"px";
+pop.style.transformOrigin=(r.left+r.width/2-parseFloat(pop.style.left))+"px "+(up?"100%":"0");pop.classList.add("born");
 pop.querySelector('[aria-selected="true"]')?.focus({preventScroll:true})}
 const sel_=e=>e.target.closest?.("select");
 addEventListener("mousedown",e=>{const s=sel_(e);if(s){e.preventDefault();s.focus();show(s)}else if(pop&&!pop.contains(e.target))shut()},true);
