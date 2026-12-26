@@ -29,3 +29,12 @@ header .menu-btn{display:flex;justify-content:space-between;width:100%;min-heigh
 .menu-liste .pollin{width:100%;margin:.25rem 0 0;font-size:max(16px,1rem)}}
 /* Sur téléphone, la barre du bas remplace le menu. */
 @media(max-width:700px){header{padding-left:1.25rem;padding-right:1.25rem}.menu-mobile{display:none}}
+
+/* Onglet Avent en icône (ordinateur et menu mobile). */
+.ic-avent{display:block;flex:none}
+header nav a.tab-avent{justify-content:center;width:2.75rem;padding:0;flex:none}
+header .menu-liste a.tab-avent{gap:.6rem}
+.menu-liste a.tab-avent .ic-avent{order:-1}
+/* Pollinisation en icône seule sur ordinateur (le nom reste lu par les lecteurs d’écran). */
+header nav .pollin{justify-content:center;width:2.75rem;padding:0;flex:none}
+header nav .pollin span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
