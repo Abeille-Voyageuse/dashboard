@@ -57,3 +57,5 @@ document.body.append(sheet,dock);
 // Icônes de la barre du bas.
 ["M3 11l9-8 9 8v10H3z","M3 7h18v11H3zM8 10v5M5.5 12.5h5",null,"M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z","M4 6h16M4 12h16M4 18h16"].forEach((d,i)=>{if(!d)return;dock.children[i].insertAdjacentHTML("afterbegin",'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="'+d+'"/></svg>')});
 dockDash.setAttribute("aria-current","page");
+// Sur la page Tâches, le + ouvre directement le formulaire.
+plus_.onclick=(menu=>()=>{if(uid&&view==="all"){sheet.classList.remove("show");openForm()}else menu()})(plus_.onclick);
