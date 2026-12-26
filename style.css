@@ -102,3 +102,5 @@ html{scrollbar-gutter:stable}
 .starrow .star{width:42px;min-height:44px;padding:0;border:0;font-size:32px;color:#d5d8c4}.starrow .star.full{color:#e0a01a}.starrow .star.half{background:linear-gradient(90deg,#e0a01a 50%,#d5d8c4 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .starrow .clear{border:0;text-decoration:underline;padding:0 8px}.pop textarea{background:#fff;font-size:16px}.pop .acts{flex-wrap:wrap}
 .seg button{-webkit-tap-highlight-color:transparent}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;border:0;margin:0;padding:0;min-width:0}.swatches legend{padding:0;margin-bottom:6px;font-size:14px}.swatches span{width:100%;font-size:13px;color:#4d5c42}
+.swatches .swatch{width:36px;height:36px;min-height:36px;padding:0;border:2px solid #142b0522;color:#fff;font-size:16px}.swatches .swatch.none{background:#fff;color:#142b05;border-style:dashed;border-color:#4d5c42}.swatches .swatch[aria-pressed=true]{outline:2px solid #1f4d3a;outline-offset:2px}
