@@ -3,7 +3,7 @@ const starText=n=>"★".repeat(Math.floor(n||0))+((n||0)%1?"½":"");
 function wall(items,open){const w=el("div");w.className="wall";items.forEach((x,i)=>{const b=btn("",()=>open(x));b.className="tile";b.title=x.title;
 b.setAttribute("aria-label",x.title+(x.rating?", noté "+String(x.rating).replace(".",",")+" sur 5":""));
 if(x.meta?.poster||x.meta?.cover)b.append(artwork(x.meta));else{const p=el("span",x.title);p.className="poster ph";p.style.background=tintsBook[i%5];
-if(x.k==="concert")p.append(el("small",frd(x.date,{day:"numeric",month:"short",year:"numeric"})));b.append(p);if(x.k==="concert"&&x.photo)photoUrl(x.photo).then(u=>{const i=el("img");i.src=u;i.alt="Photo du concert "+x.title;i.className="poster";i.style.objectFit="cover";p.replaceWith(i)}).catch(()=>{})}
+if(x.k==="concert")p.append(el("small",frd(x.date,{day:"numeric",month:"short",year:"numeric"})));b.append(p)}
 const s=el("span",starText(x.rating)+(x.review?" ≡":""));s.className="stars";b.append(s);w.append(b)});return w}
 
 const artwork=(m,size)=>m.cover?coverImg(m.cover):poster(m.poster,size);

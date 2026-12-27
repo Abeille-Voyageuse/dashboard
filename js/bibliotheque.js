@@ -86,7 +86,7 @@ const credit=el("small",tmdbKey()?"This product uses the TMDB API but is not end
 function concerts(box){const t=day(0),all=of("concert").sort((a,b)=>a.date.localeCompare(b.date));
 const card=x=>{const d=el("div");d.className="media";const left=Math.round((new Date(x.date+"T12:00")-new Date(t+"T12:00"))/864e5);
 d.append(el("b",x.title),el("span",new Date(x.date+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})+(x.time?", "+clock(x.time):"")),el("small",[x.place,left>1?"Dans "+left+" jours":left===1?"Demain":left===0?"Aujourd’hui":""].filter(Boolean).join(" · ")));
-const r=el("div");r.className="r";if(left>=0){const c=btn("Ajouter au calendrier",()=>gtask({title:"Concert : "+x.title,date:x.date,time:x.time,place:x.place,notes:"",rep:""}));c.className="p";r.append(c)}if(left<=0){const ph=btn(x.photo?"Voir la photo":"Ajouter une photo",()=>sheetFor(x));r.append(ph)}r.append(btn("Retirer",()=>change(x,{del:true})));d.append(r);return d};
+const r=el("div");r.className="r";if(left>=0){const c=btn("Ajouter au calendrier",()=>gtask({title:"Concert : "+x.title,date:x.date,time:x.time,place:x.place,notes:"",rep:""}));c.className="p";r.append(c)}if(left===0)r.append(btn("Ouvrir la fiche",()=>sheetFor(x)));r.append(btn("Retirer",()=>change(x,{del:true})));d.append(r);return d};
 const artist=field("Artiste"),date=field("Date","date"),time=field("Heure","time"),place=field("Salle");
 const form=el("form");form.className="cform";const ok=el("button","+ Ajouter un concert");ok.className="wide";
 for(const[n,i]of[["Artiste",artist],["Date",date],["Heure (facultatif)",time],["Salle (facultatif)",place]]){const l=el("label",n);l.className="fl";l.append(i);form.append(l)}
