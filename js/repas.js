@@ -60,19 +60,36 @@ if(!all.has(norm(q)))list.append(row(q,"Ajouter aux favoris",()=>{close();addDis
 box.onkeydown=e=>{if(e.key==="Escape"){close();loupe.focus()}};
 line.append(input,loupe);box.append(line,list);return box}
 
+// Liste de courses : regroupe par ingrédient sans additionner les quantités.
+const ingKey=t=>norm(t).replace(/œ/g,"oe").replace(/^[\d.,\/½¼¾ ]+(x )?((kg|g|mg|cl|ml|l|c\. ?à ?[sc]\.?|cuillères? à \S+|pincées?|sachets?|boîtes?|tranches?|gousses?)(?![\p{L}]))?\s*(de |d['’])?/u,"").replace(/s$/,"");
+function prepareShopping(titles){const count=new Map(),lines=new Map(),missing=[];
+for(const t of titles.filter(Boolean)){const k=norm(t),c=count.get(k);if(c)c.n++;else count.set(k,{t,n:1})}
+for(const{t,n}of count.values()){const list=(of("dish").find(x=>norm(x.title)===norm(t))?.ingredients||"").split("\n").map(v=>v.trim()).filter(Boolean);
+if(!list.length){missing.push(t);continue}
+for(const v of list){const k=ingKey(v)||norm(v);if(!lines.has(k))lines.set(k,[]);lines.get(k).push(v+" ("+t+(n>1?" ×"+n:"")+")")}}
+if(!lines.size)return tell(missing.length?"Aucun ingrédient : remplis d’abord les fiches de "+missing.join(", ")+".":"Aucun plat au menu cette semaine.");
+const have=data.items.filter(x=>x.list==="Courses"&&!x.k&&!x.del).flatMap(x=>x.title.split(" · ")).map(v=>ingKey(v.replace(/ \([^()]*\)$/,"")));
+const dlg=el("dialog"),form=el("form"),acts=el("div"),boxes=[];dlg.className="pop";dlg.setAttribute("aria-label","Préparer les courses");form.append(el("h2","Préparer les courses"));
+if(missing.length)form.append(el("p","Sans ingrédients, à ajouter à la main : "+missing.join(", ")));
+for(const[k,v]of lines){const l=el("label"),c=el("input"),there=have.includes(k);l.className="calrow";c.type="checkbox";c.checked=!there;l.append(c,el("span",v.join(" · ")+(there?" : déjà dans la liste":"")));form.append(l);boxes.push([c,v.join(" · ")])}
+acts.className="acts";const ok=el("button","Ajouter");ok.type="submit";ok.className="p";acts.append(btn("Annuler",()=>dlg.close()),ok);form.append(acts);
+form.onsubmit=e=>{e.preventDefault();for(const[c,title]of boxes)if(c.checked)data.items.push({id:crypto.randomUUID(),title,list:"Courses",date:"",done:false,del:false,u:Date.now()});dlg.close();render();sync()};
+dlg.append(form);dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal()}
+
 function meals(){const start=-((new Date().getDay()+6)%7)+mealWeek*7,fr=(d,o)=>new Date(d+"T12:00").toLocaleDateString("fr-FR",o);
 const title_=id=>data.items.find(x=>x.id===id)?.title||"";
 const bar=el("div");bar.className="mweek";const seg=el("div");seg.className="seg cseg";
 for(const[t,go,sel]of[["Précédente",()=>mealWeek-1,mealWeek<0],["Cette semaine",()=>0,mealWeek===0],["Suivante",()=>mealWeek+1,mealWeek>0]]){const b=btn(t,()=>{mealWeek=go();mealField="";render()});b.className=sel?"sel":"";seg.append(b)}
 const span=el("span",fr(day(start),{day:"numeric",month:"short"})+" au "+fr(day(start+6),{day:"numeric",month:"long"}));
 const copy=btn("Copier la semaine",async()=>{if(!await sure("Copier ces repas dans les cases vides de la semaine suivante ?","Copier"))return;for(let n=0;n<7;n++)for(const s of["Midi","Soir"]){const t=title_(mealId(day(start+n),s)),to=mealId(day(start+n+7),s);if(t&&!title_(to))setMeal(to,t)}mealWeek++;render();sync()});copy.className="p";
-bar.append(seg,span,copy);
+const prep=btn("Préparer les courses",()=>prepareShopping(slots.map(([,i])=>i.value.trim()))),tools=el("div");tools.className="mtools";tools.append(prep,copy);
+bar.append(seg,span,tools);
 const table=el("div");table.className="c mtable";table.append(el("span"),el("h2","Midi"),el("h2","Soir"));const slots=[];
 for(let n=0;n<7;n++){const d=day(start+n),name=fr(d,{weekday:"long"});table.append(el("span",name[0].toUpperCase()+name.slice(1)));
 for(const s of["Midi","Soir"]){const id=mealId(d,s),w=mealSlot(id,title_(id),name+" "+s,slots);slots.push([id,w.firstChild]);table.append(w)}}
 const small=(label,f)=>{const b=btn("✕",f);b.className="x";b.setAttribute("aria-label",label);return b};
 const shop=el("div");shop.className="c";shop.append(el("h2","Liste de courses"));const items=data.items.filter(x=>x.list==="Courses"&&!x.k&&!x.del&&!x.parent);
-for(const x of items){const l=el("div");l.className="r";const lab=el("label");lab.className="g r";const c=el("input");c.type="checkbox";c.checked=x.done;c.onchange=()=>change(x,{done:c.checked});lab.append(c,x.title);l.append(lab,small("Retirer "+x.title,()=>change(x,{del:true})));shop.append(l)}
+for(const x of items){const l=el("div");l.className="r";const lab=el("label");lab.className="g r"+(x.done?" fait":"");const c=el("input");c.type="checkbox";c.checked=x.done;c.onchange=()=>change(x,{done:c.checked});lab.append(c,x.title);l.append(lab,small("Retirer "+x.title,()=>change(x,{del:true})));shop.append(l)}
 const addItem=btn("+ Ajouter un article",async()=>{const t=(await ask("Article à acheter"))?.trim();if(t)add_({title:t,list:"Courses",date:""})});addItem.className="wide";shop.append(addItem);
 const favs=el("div");favs.className="c";const head=el("div");head.className="toprow";head.append(el("h2","Mes plats favoris"),dishBar(slots));
 favs.append(head,el("small","Touche un plat pour ouvrir sa fiche, ou glisse-le sur une case."));
