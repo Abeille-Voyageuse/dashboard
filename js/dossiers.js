@@ -8,10 +8,10 @@ const eye=f=>{const c=el("input");c.type="checkbox";c.checked=!f.off;c.setAttrib
 const inside=(l,f)=>l===f||l.startsWith(f+" › ");
 const clean=n=>(n||"").replaceAll("›","").trim();
 const taken=t=>of("liste").some(x=>x.title===t)||t===INBOX;
-function newFolder(parent,color){const n=clean(prompt(parent?"Nom de la sous-liste de « "+parent+" »":"Nom de la nouvelle liste"));if(!n)return;const title=parent?parent+" › "+n:n;if(taken(title))return alert("Ce nom existe déjà.");if(parent)folded.delete(parent);add_({k:"liste",list:"Liste",title,color})}
-function rename(f){const n=clean(prompt("Nouveau nom",f.title.split(" › ").pop()));if(!n)return;const old=f.title,title=old.includes(" › ")?old.split(" › ")[0]+" › "+n:n;if(title===old)return;if(taken(title))return alert("Ce nom existe déjà.");
+async function newFolder(parent,color){const n=clean(await ask(parent?"Nom de la sous-liste de « "+parent+" »":"Nom de la nouvelle liste"));if(!n)return;const title=parent?parent+" › "+n:n;if(taken(title))return tell("Ce nom existe déjà.");if(parent)folded.delete(parent);add_({k:"liste",list:"Liste",title,color})}
+async function rename(f){const n=clean(await ask("Nouveau nom",f.title.split(" › ").pop()));if(!n)return;const old=f.title,title=old.includes(" › ")?old.split(" › ")[0]+" › "+n:n;if(title===old)return;if(taken(title))return tell("Ce nom existe déjà.");
 for(const x of data.items){const key=x.k==="liste"?"title":"list";if(inside(x[key]||"",old)){x[key]=title+x[key].slice(old.length);x.u=Date.now()}}if(pickList===old)pickList=title;render();sync()}
-function removeFolder(f){if(!confirm("Supprimer « "+f.title+" » et ses sous-listes ? Les rappels vont dans la Boîte de réception."))return;
+async function removeFolder(f){if(!await sure("Supprimer « "+f.title+" » et ses sous-listes ? Les rappels vont dans la Boîte de réception.","Supprimer"))return;
 for(const x of data.items){if(x.k==="liste"&&inside(x.title,f.title)){x.del=true;x.u=Date.now()}else if(!x.k&&!x.days&&inside(x.list||"",f.title)){x.list=INBOX;x.u=Date.now()}}pickList="";render();sync()}
 sidebar=function(){const t=day(0),every=of("liste").sort((a,b)=>(a.pos??999)-(b.pos??999)||a.title.localeCompare(b.title,"fr")),all=choosing?every:every.filter(x=>!x.off);
 const item=(v,label,n,color)=>{const b=btn("",()=>{pickList=v;render()});b.append(el("span",label),el("span",String(n)));if(v&&v[0]!=="@")b.dataset.folder=v;b.className="folder"+(pickList===v?" on":"");if(color)b.style.borderLeft="8px solid "+color;return b};

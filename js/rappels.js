@@ -10,7 +10,7 @@ const pick=(label,opts,val)=>{const s=el("select");s.setAttribute("aria-label",l
 f.pri=pick("Priorité",[["","Priorité : aucune"],["haute","Haute"],["moyenne","Moyenne"],["basse","Basse"]],x.pri);
 f.rep=pick("Répétition",[["","Ne pas répéter"],["jour","Chaque jour"],["semaine","Chaque semaine"],["mois","Chaque mois"]],x.rep);
 f.list=pick("Liste",[...new Set([...[...$("list").options].map(o=>o.value),x.list])].map(v=>[v,v]),x.list);
-const cal=btn("Ajouter à Google Agenda",()=>{if(!f.date.value)return alert("Choisis d’abord une date.");const d=f.date.value.replaceAll("-","");let dates;
+const cal=btn("Ajouter à Google Agenda",()=>{if(!f.date.value)return tell("Choisis d’abord une date.");const d=f.date.value.replaceAll("-","");let dates;
 if(f.time.value){const a=new Date(f.date.value+"T"+f.time.value),z=new Date(+a+36e5),fmt=v=>v.toISOString().replace(/[-:]|\.\d{3}/g,"");dates=fmt(a)+"/"+fmt(z)}else dates=d+"/"+next(f.date.value,"jour").replaceAll("-","");
 open("https://calendar.google.com/calendar/render?"+new URLSearchParams({action:"TEMPLATE",text:f.title.value,dates,details:f.notes.value}),"_blank","noopener")});
 const save=btn("Enregistrer",()=>{if(!f.title.value.trim())return;const p={};for(const k in f)p[k]=f[k].value.trim();dlg.close();change(x,p)});save.className="p";

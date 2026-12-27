@@ -7,7 +7,7 @@ const imp=el("button","Importer une sauvegarde",()=>file.click());imp.type="butt
 file.onchange=async()=>{try{const o=JSON.parse(await file.files[0].text());if(!o.items.every(x=>typeof x.id==="string"&&typeof x.title==="string"&&typeof x.u==="number"))throw 0;pending=o;say("Sauvegarde prête : connecte-toi pour l’importer.")}catch{say("Fichier de sauvegarde non valide.")}file.value=""};
 form.className="";form.replaceChildren(el("h1","Ton espace"),label("Adresse mail",mail),label("Mot de passe (12 caractères minimum)",pw),submit,signup,note,imp,file);
 const loginRender=render;render=function(){loginRender();if(uid&&pending){const o=pending;pending=null;merge(o);loginRender();sync()}}})();
-$("signup").onclick=(go=>()=>{if($("login").reportValidity()&&confirm("Si tu oublies ton mot de passe, tes données seront perdues. Créer le compte ?"))go()})($("signup").onclick);
+$("signup").onclick=(go=>async()=>{if($("login").reportValidity()&&await sure("Si tu oublies ton mot de passe, tes données seront perdues. Créer le compte ?","Créer le compte"))go()})($("signup").onclick);
 // Carte de connexion attirée par la souris qui s'approche.
 (()=>{const card=$("login"),ok=matchMedia("(pointer:fine) and (prefers-reduced-motion:no-preference)");let x=0,y=0;
 const move=(nx,ny)=>{x=nx;y=ny;card.style.translate=nx+"px "+ny+"px"};

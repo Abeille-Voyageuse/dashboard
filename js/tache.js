@@ -23,7 +23,7 @@ const form=el("form"),close=btn("✕",()=>{chosen="";sig="";formOpen=false;rende
 const cal=btn("Ajouter au calendrier",()=>gtask(read()));cal.className="pink";const save=el("button","Enregistrer");save.className="p";
 const dup=btn("Dupliquer",()=>{const p=read();if(p.title){chosen="";sig="";formOpen=false;add_({...p,title:p.title+" (copie)"})}}),del=btn("Supprimer",()=>{chosen="";sig="";formOpen=false;if(x)change(x,{del:true});else render()});
 form.append(head_,lab("Titre",title),pair(lab("Date",date),lab("Toute la journée",all)),pair(lab("Début",start),lab("Fin",end)),el("span","Couleur"),dots,pair(lab("Catégorie",list),lab("Répéter",rep)),wl,lab("Lieu",place),lab("Notes",notes),lab("Alerte dans le calendrier",alerte),cal,save,pair(dup,del));
-form.onsubmit=e=>{e.preventDefault();const p=read();if(!p.title)return;if(p.week&&!p.date)return alert("Choisis une date pour l’afficher dans Ma semaine.");sig="";if(innerWidth<1000){chosen="";formOpen=false}if(x)change(x,p);else add_(p)};
+form.onsubmit=e=>{e.preventDefault();const p=read();if(!p.title)return;if(p.week&&!p.date)return tell("Choisis une date pour l’afficher dans Ma semaine.");sig="";if(innerWidth<1000){chosen="";formOpen=false}if(x)change(x,p);else add_(p)};
 detail.replaceChildren(form)};
 details=function(x){chosen=x.id;view="all";render();detail.scrollIntoView({behavior:"smooth"})};
 const openForm=()=>{chosen="";sig="";formOpen=true;render();$("ptitle").focus()};
