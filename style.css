@@ -188,3 +188,5 @@ h1[data-ico]::before{width:1.2em;height:1.2em;margin-right:.3em;vertical-align:-
 .it .stars{font:16px Arial,sans-serif;color:#1f4d3a}.it .txt{margin:8px 0;white-space:pre-wrap}
 .rx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rx button{min-height:38px;padding:0 12px}.rx button.on{background:#fde3e9;border-color:#f4a6b8}
 @media(max-width:700px){.cseg{overflow-x:auto;max-width:100%;justify-content:flex-start}}
+.it .po{cursor:pointer}
+.it h3 button.lien{display:inline;min-height:0;padding:0;border:0;border-radius:0;background:none;font:inherit;color:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px}
