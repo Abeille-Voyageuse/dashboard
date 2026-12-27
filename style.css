@@ -190,3 +190,36 @@ h1[data-ico]::before{width:1.2em;height:1.2em;margin-right:.3em;vertical-align:-
 @media(max-width:700px){.cseg{overflow-x:auto;max-width:100%;justify-content:flex-start}}
 .it .po{cursor:pointer}
 .it h3 button.lien{display:inline;min-height:0;padding:0;border:0;border-radius:0;background:none;font:inherit;color:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px}
+
+/* Repas */
+.mslot{position:relative;display:flex;align-items:center;min-width:0;border-radius:12px}
+.mslot input{flex:1;min-width:0;width:100%}
+.mslot.over{outline:3px dashed #1f4d3a}
+.mslot .star{flex:none;min-width:30px;min-height:36px;padding:0;border:0;background:none;font-size:20px;color:#1f4d3a}
+.mslot .star.fav{color:#c98a00}
+.sugg{position:absolute;z-index:20;top:100%;left:0;min-width:100%;width:max-content;max-width:220px;display:flex;flex-direction:column;background:#fff;border:1px solid #d5d8c4;border-radius:12px;box-shadow:0 8px 22px rgba(20,43,5,.2);overflow:hidden}
+.sugg[hidden]{display:none}
+.sugg button{border:0;border-radius:0;background:none;text-align:left}
+.mslot:last-child .sugg,.mslot:nth-child(3n) .sugg{left:auto;right:0}
+.favchips{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;margin:10px 0}
+.favchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px}
+.favchip>button:first-child{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.ghost{position:fixed;z-index:99;transform:translate(-50%,-120%);pointer-events:none;background:#fdf0b4;border:1px solid #1f4d3a;border-radius:20px;padding:8px 14px;font:700 13px Poppins,Arial,sans-serif;box-shadow:0 8px 22px rgba(20,43,5,.3)}
+.favadd{display:flex;gap:8px}.favadd input{flex:1;min-width:0}
+.mslot .star:hover,.mslot .star:focus,.mslot .star:active{background:none}
+.mmain{display:flex;flex-direction:column;gap:12px;min-width:0}
+.favchip{border:2px solid #d5d8c4;border-radius:24px;background:#fff;gap:0;overflow:hidden}
+.favchip>button,.favchip>button.x{border:0;border-radius:0;background:none;margin:0;min-height:40px}
+.favchip>button.x{min-width:36px;padding:0 12px 0 4px}
+.mweek{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.mweek .cseg{margin:0}
+.mweek .p{margin-left:auto}
+.mmain .toprow{margin-bottom:6px;align-items:center}.mmain .toprow h2{margin:0}
+.pop textarea{width:100%;box-sizing:border-box;resize:vertical}
+.mweek .cseg button{white-space:nowrap;padding:0 12px}
+.mslot .fiche{flex:none;min-height:34px;margin-left:6px;padding:0 10px;font-size:12px}
+.mslot .fiche[hidden]{display:none}
+@media(max-width:700px){.mslot{flex-wrap:wrap;justify-content:space-between;align-content:center}.mslot input{flex:1 0 100%}.mslot .fiche{margin:4px 0 0}.mslot .star{margin-top:4px}.sugg{top:48px}}
+/* Fenêtres de l'abeille */
+.pop .popbee{align-self:center;width:58px;height:44px}
+.pop form h2{text-align:center;font-size:19px;line-height:1.4;color:#1f4d3a;overflow-wrap:anywhere}
