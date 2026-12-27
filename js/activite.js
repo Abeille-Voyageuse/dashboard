@@ -1,6 +1,6 @@
 // Onglet Activité : ce qu'on choisit de partager, à deux. Tables : voir activite.sql.
 const EMOJIS=["❤️","😂","😮","😢","🔥","🐝"],CATS={film:"film",serie:"serie",book:"livre",disque:"album"};
-const act={rows:[],members:{},share:{},reactions:[],state:"load",filtre:{qui:"",type:"",cat:""},open:new Set()};
+const act={rows:[],members:{},share:{},reactions:[],state:"load",filtre:{qui:"",type:"",cat:""},open:new Set(),infoOk:true};
 
 // État actuel d'un titre pour chaque type de partage ; null = rien à montrer.
 function actSig(x,kind){if(x.del||!CATS[x.k])return null;
@@ -8,6 +8,24 @@ if(kind==="ratings")return x.rating||x.review?JSON.stringify([x.rating||0,x.revi
 if(kind==="seen")return x.k!=="disque"&&x.done?String(x.seen||"vu"):null;
 return (x.k==="disque"?x.want:!x.done&&!x.page&&!x.ep)?"envie":null}
 const KIND={ratings:"rating",seen:"seen",wishlist:"wishlist"};
+// Informations publiques de la fiche, recopiées pour que l'autre puisse la consulter.
+function actInfo(x){const m=x.meta||{},o={by:x.by,total:x.total,media:x.media,dg:x.dg,year:m.year||x.own?.year,runtime:m.runtime,seasons:m.seasons?.length,score:m.score,genres:m.genres,overview:(m.overview||m.description||"").slice(0,3000),people:m.people,cast:m.cast,publisher:m.publisher};
+return Object.fromEntries(Object.entries(o).filter(([,v])=>Array.isArray(v)?v.length:v))}
+const stable=o=>JSON.stringify(Object.keys(o||{}).sort().map(k=>[k,o[k]]));
+
+function actOpen(row){
+const x=row.user_id===uid&&data.items.find(i=>i.id===row.item_id&&!i.del);
+if(x)return x.k==="disque"?dgFicheDisque(x):sheetFor(x);
+const i=row.info||{},dlg=el("dialog"),box=el("div");dlg.className="pop";box.className="box";dlg.setAttribute("aria-label",row.title);box.append(el("h2",row.title));
+const line=(...v)=>{const t=v.filter(Boolean).join(" · ");if(t)box.append(el("p",t))};
+line(i.by,i.publisher,i.total&&i.total+" pages",i.media);
+if(row.image_url){const img=coverImg(row.image_url.replace("/w154","/w342"));img.classList.add("big");box.append(img)}
+line(i.year||row.year,i.runtime&&Math.floor(i.runtime/60)+" h "+String(i.runtime%60).padStart(2,"0"),i.seasons&&i.seasons+(i.seasons>1?" saisons":" saison"),i.score&&"★ "+String(i.score).replace(".",",")+" / 10");
+if(i.genres)line(...i.genres);if(i.overview)box.append(el("p",i.overview));
+for(const[t,v]of[[row.category==="film"?"Réalisation":"Création",i.people],["Avec",i.cast]])if(v?.length)box.append(el("b",t),el("p",v.join(", ")));
+if(i.dg){const zone=el("div");zone.className="dg-zone";box.append(zone);dgRemplir(zone,i.dg,(d,e)=>zone.replaceChildren(d?dgListe(d):el("p",e?e.message:"Chargement de la fiche Discogs…"),dgSource(i.dg)))}
+const acts=el("div");acts.className="acts";acts.append(btn("Fermer",()=>dlg.close()));box.append(acts);
+dlg.append(box);dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal()}
 const actBase=()=>data.items.find(i=>i.id==="share-base");
 
 // Photographie au moment où l'on allume : rien d'antérieur n'est publié.
@@ -33,9 +51,14 @@ if(!sig){if(old){const q=await sb.from("activity").delete().eq("id",old.id);if(!
 if(!old&&base[k][x.id]===sig)continue;
 const image=x.meta?.poster?"https://image.tmdb.org/t/p/w154"+x.meta.poster:/^https:/.test(x.meta?.cover||"")?x.meta.cover:null;
 const row={user_id:uid,item_id:x.id,category:CATS[x.k],kind,title:x.title.slice(0,300),year:String(x.meta?.year||x.own?.year||"")||null,image_url:image,
-rating:kind==="rating"?x.rating||null:null,review:kind==="rating"?(x.review||"").slice(0,1000)||null:null,spoiler:kind==="rating"&&!!x.spoiler};
-if(old&&["title","year","image_url","rating","review","spoiler"].every(f=>String(old[f]??"")===String(row[f]??"")))continue;
-const q=await sb.from("activity").upsert({...row,created_at:new Date().toISOString()},{onConflict:"user_id,item_id,kind"});if(!q.error)changed=true}}
+rating:kind==="rating"?x.rating||null:null,review:kind==="rating"?(x.review||"").slice(0,1000)||null:null,spoiler:kind==="rating"&&!!x.spoiler,info:actInfo(x)};
+const same=fields=>old&&fields.every(f=>String(old[f]??"")===String(row[f]??""));
+if(same(["title","year","image_url","rating","review","spoiler"])&&(!act.infoOk||stable(old.info)===stable(row.info)))continue;
+// Une simple mise à jour de la fiche ne fait pas remonter l'élément dans le fil.
+row.created_at=same(["rating","review","spoiler"])?old.created_at:new Date().toISOString();
+if(!act.infoOk)delete row.info;
+let q=await sb.from("activity").upsert(row,{onConflict:"user_id,item_id,kind"});
+if(q.error&&/info/.test(q.error.message)){act.infoOk=false;delete row.info;q=await sb.from("activity").upsert(row,{onConflict:"user_id,item_id,kind"})}if(!q.error)changed=true}}
 return changed}
 
 let actTimer,actBusy=false,actAt=0;
@@ -57,8 +80,8 @@ const q=mine?.emoji===emoji?await sb.from("activity_reactions").delete().eq("act
 if(q.error)say("Réaction non enregistrée.");act.open.delete("e"+row.id);actRefresh(true)}
 
 function actCard(row){const who=act.members[row.user_id]||"?",mine=row.user_id===uid,a=el("article");a.className="it";
-let pic;if(row.image_url){pic=coverImg(row.image_url)}else{pic=el("div",row.category)}pic.classList.add("po");
-const body=el("div"),h=el("h3",row.title),meta=el("div"),av=el("span",who[0]);if(row.year)h.append(el("span",row.year));
+let pic;if(row.image_url){pic=coverImg(row.image_url)}else{pic=el("div",row.category)}pic.classList.add("po");pic.onclick=()=>actOpen(row);
+const body=el("div"),h=el("h3"),titre=btn(row.title,()=>actOpen(row)),meta=el("div"),av=el("span",who[0]);titre.className="lien";h.append(titre);if(row.year)h.append(el("span",row.year));
 meta.className="meta";av.className="av"+(who==="Inès"?" rose":"");meta.append(av);
 if(row.rating){const s=el("span",starText(+row.rating));s.className="stars";s.setAttribute("aria-label",row.rating+" sur 5");meta.append(s)}
 const verb={rating:"Noté par ",seen:row.category==="livre"?"Lu par ":"Vu par ",wishlist:"Ajouté à la wishlist par "}[row.kind];
