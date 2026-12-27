@@ -223,3 +223,5 @@ h1[data-ico]::before{width:1.2em;height:1.2em;margin-right:.3em;vertical-align:-
 /* Fenêtres de l'abeille */
 .pop .popbee{align-self:center;width:58px;height:44px}
 .pop form h2{text-align:center;font-size:19px;line-height:1.4;color:#1f4d3a;overflow-wrap:anywhere}
+.mtools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-left:auto}
+label.fait{color:#8a8f80;opacity:.6}
