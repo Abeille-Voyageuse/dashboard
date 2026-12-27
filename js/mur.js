@@ -15,4 +15,5 @@ const clear=btn("Effacer",()=>{value=0;draw()});clear.className="clear";
 function draw(){stars.forEach((s,i)=>{s.className="star"+(value>=i+1?" full":value>i?" half":"")});out.textContent=value?String(value).replace(".",",")+" / 5":"Pas encore noté";clear.hidden=!value}
 row.append(...stars,out,clear);review.value=x.review||"";review.maxLength=1000;review.placeholder="Ce que tu en as pensé…";
 const l=el("label","Mon avis");l.className="fl";l.append(review);box.append(el("b","Ma note"),row,l);draw();
-return{box,read:()=>({rating:value,review:review.value.trim()})}}
+const spoil=el("label"),chk=el("input");spoil.className="calrow";chk.type="checkbox";chk.checked=!!x.spoiler;spoil.append(chk,el("span","Mon avis contient des spoilers"));if(["film","serie","book"].includes(x.k))box.append(spoil);
+return{box,read:()=>({rating:value,review:review.value.trim(),spoiler:chk.checked})}}

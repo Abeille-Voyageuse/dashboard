@@ -58,7 +58,8 @@ const seen=book?null:seenPick();if(seen)rows.push(["",seen.box]);
 popup(book?"Nouveau livre":serie?"Nouvelle série":"Nouveau film",rows,"Ajouter",()=>add_({k:kind,list:book?"Livre":serie?"Série":"Film",title:title.value.trim(),by:by.value.trim(),total:book?+total.value||0:0,page:0,season:1,ep:0,...seen?.read()}))}
 
 function books(){const box=(t,...c)=>{const d=el("div");d.className="c";d.append(el("h2",t),...c);return d};
-const seg=el("div");seg.className="seg cseg";for(const[k,t]of[["livres","Livres"],["films","Films"],["series","Séries"],["concerts","Concerts"],["disques","Disques"]]){const b=btn(t,()=>{cultureTab=k;render()});b.className=cultureTab===k?"sel":"";seg.append(b)}
+const seg=el("div");seg.className="seg cseg";for(const[k,t]of[["activite","Activité"],["livres","Livres"],["films","Films"],["series","Séries"],["concerts","Concerts"],["disques","Disques"]]){const b=btn(t,()=>{cultureTab=k;render()});b.className=cultureTab===k?"sel":"";seg.append(b)}
+if(cultureTab==="activite")return[seg,activityView()];
 if(cultureTab==="concerts")return[seg,concerts(box)];
 if(cultureTab==="disques")return[seg,discs(box)];
 const kind=cultureTab==="livres"?"book":cultureTab==="films"?"film":"serie",all=of(kind),book=kind==="book",serie=kind==="serie";
