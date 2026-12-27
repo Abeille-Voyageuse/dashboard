@@ -41,6 +41,8 @@ if(concert)line(frd(x.date,{day:"numeric",month:"long",year:"numeric"}),x.time&&
 const media=x.k==="film"||x.k==="serie",rate=(seen||media)&&rater(x);if(rate)box.append(rate.box);
 const when=media?field("","date",x.done?x.seen||"":day(0)):null;if(when){const l=el("label","Vu le");l.className="fl";when.removeAttribute("placeholder");when.removeAttribute("aria-label");when.max=day(0);l.append(when);box.append(l)}
 const read=()=>({...rate.read(),...(when?{seen:when.value}:{})});
+if(concert)box.append(photoBlock(x));
+if(x.k==="film"&&x.rewatch?.length)line("Vu "+(x.rewatch.length+1)+" fois","avant : "+x.rewatch.filter(Boolean).map(d=>frd(d,{day:"numeric",month:"short",year:"numeric"})).join(", "));
 if(m){if(m.poster||m.cover){const i=artwork(m,"w342");i.classList.add("big");box.append(i)}
 line(m.year,m.runtime&&Math.floor(m.runtime/60)+" h "+String(m.runtime%60).padStart(2,"0"),m.seasons.length&&m.seasons.length+(m.seasons.length>1?" saisons":" saison"),m.score&&"★ "+String(m.score).replace(".",",")+" / 10");
 line(...m.genres);if(m.overview)box.append(el("p",m.overview));
@@ -54,6 +56,7 @@ const acts=el("div");acts.className="acts";acts.append(btn(seen?"Annuler":"Ferme
 if(concert)acts.append(btn("Retirer",()=>apply({del:true})));else if(x.done)acts.append(btn("Remettre",()=>apply({...rate.read(),seen:"",filed:"",done:false,page:0,season:1,ep:0})));
 // Titre trouvé par la recherche : il n'est pas encore dans la liste.
 const save=patch=>{if(!x.fresh)return apply(patch);dlg.close();const{fresh,...item}=x;if(!of(x.k).some(i=>i.tmdb===x.tmdb))add_({...item,...patch})};
+if(x.k==="film"&&x.done){const again=btn("Vu à nouveau",()=>apply({...rate.read(),seen:day(0),rewatch:[...(x.rewatch||[]),x.seen||""]}));if(x.seen===day(0)){again.disabled=true;again.title="Déjà marqué vu aujourd’hui"}acts.append(again)}
 if(x.fresh)acts.append(btn("Ajouter à voir",()=>save({})));
 if(rate){const b=btn(seen?"Enregistrer":"Marquer vu",()=>save(seen?read():{...read(),done:true,...(x.k==="serie"?{filed:day(0)}:{})}));b.className="p";acts.append(b)}
 box.append(acts);dlg.onclose=()=>dlg.remove();if(!seen)dlg.onpointerdown=e=>{if(e.target===dlg)dlg.close()};dlg.append(box);document.body.append(dlg);dlg.showModal();dlg.scrollTop=0}
