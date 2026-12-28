@@ -35,14 +35,40 @@ loupe.type="button";loupe.className="loupe";loupe.setAttribute("aria-label",name
 loupe.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l5.5 5.5"/></svg>';
 box.onsubmit=e=>{e.preventDefault();if(input.value.trim())submit(input.value.trim())};box.onkeydown=e=>{if(e.key==="Escape"){input.value="";box.classList.remove("open");loupe.focus()}};lineBox.append(input,loupe);box.append(lineBox);return box}
 
+/* ---------- Envies de voyages ---------- */
+const WISH=[["title","Destination","text",true],["note","Idée, saison, budget…"]];
+// « Planifier » demande les dates, crée le voyage et retire l'envie.
+function planWish(w){const dlg=el("dialog"),box=h("div","box",h("h2","","Partir à "+w.title));dlg.className="pop";
+const form=tripForm([["start","Départ","date",true],["end","Retour","date",true]],"Créer le voyage",async v=>{if(v.end<v.start)return tell("Le retour est avant le départ.");dlg.close();
+let pos=null;try{pos=await geocode(w.title)}catch{}w.del=true;w.u=Date.now();tripAdd("trip",{title:w.title,...v,trip:"",...pos})});
+box.append(form,btn("Annuler",()=>dlg.close()));dlg.append(box);dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal()}
+function wishCard(){const rows=of("twish").map(w=>{const plan=btn("Planifier",()=>planWish(w));plan.className="p";
+return h("div","vwish",h("strong","",w.title),w.note?h("span","",w.note):null,h("div","vwishacts",plan,editBtn(w,WISH),removeBtn(w)))});
+const box=card("Envies de voyages",rows.length?h("div","trips",...rows):h("p","","Note ici les endroits qui te font rêver, avant d’avoir des dates."),addBox("+ Ajouter une envie",tripForm(WISH,"Ajouter",v=>tripAdd("twish",{...v,trip:""})),"p"));box.classList.add("vwishes");return box}
+
 function tripsHome(){const t=day(0),all=of("trip").sort((a,b)=>(a.start||"").localeCompare(b.start||""));
-const tile=x=>{const b=btn("",()=>{tripId=x.id;tripTab="carte";render()});b.className="trip";const n=Math.round((new Date(x.start+"T12:00")-new Date(t+"T12:00"))/864e5);
-b.append(h("b","",x.title),h("span","",when(x.start)+" au "+when(x.end)),h("em","",x.end<t?"Souvenir":n>0?"Dans "+n+(n>1?" jours":" jour"):"En cours"));return b};
-const group=(title,list,empty)=>card(title,list.length?h("div","trips",...list.map(tile)):h("p","",empty));
-return[h("div","voyage",group("À venir",all.filter(x=>x.end>=t),"Aucun voyage prévu."),group("Passés",all.filter(x=>x.end<t).reverse(),"Aucun voyage passé."),
-card("Nouveau voyage",tripForm([["title","Destination","text",true],["start","Départ","date",true],["end","Retour","date",true]],"Créer",async v=>{
+const next=all.filter(x=>x.end>=t),past=all.filter(x=>x.end<t).reverse();
+const days=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5),plural=(n,w)=>n+" "+w+(n>1?"s":"");
+const open=(x,cls,...kids)=>{const b=btn("",()=>{tripId=x.id;tripTab="carte";render()});b.className=cls;b.append(...kids.filter(Boolean));return b};
+const hex=x=>{const n=days(t,x.start);return h("span","vhex",h("b","",n>0?String(n):"J"+(1-n)),h("small","",n>0?(n>1?"jours":"jour"):"en cours"))};
+const info=x=>h("span","vinfo",h("strong","",x.title),h("span","",when(x.start)+" au "+when(x.end)),h("span","",plural(days(x.start,x.end)+1,"jour")+" sur place"));
+const hero=x=>{const l=checkList(x),tasks=l?data.items.filter(i=>!i.k&&!i.del&&!i.parent&&i.list===l.title):[],bee=document.querySelector("img.logo")?.cloneNode();if(bee){bee.className="vbee";bee.alt=""}
+const facts=[plural(tripRows("tresa",x.id).length,"réservation"),plural(tripRows("tplace",x.id).length,"envie"),tasks.length?tasks.filter(i=>i.done).length+" sur "+plural(tasks.length,"tâche"):null];
+return open(x,"vhero",info(x),hex(x),h("span","vfacts",...facts.filter(Boolean).map(f=>h("span","",f))),bee)};
+const form=tripForm([["title","Destination","text",true],["start","Départ","date",true],["end","Retour","date",true]],"Créer",async v=>{
 if(v.end<v.start)return tell("Le retour est avant le départ.");let pos=null;try{pos=await geocode(v.title)}catch{}
-tripAdd("trip",{...v,trip:"",...pos})})))]}
+tripAdd("trip",{...v,trip:"",...pos})});
+let create,ghosts=null;
+if(next.length){create=card("Où part-on ensuite ?",addBox("+ Nouveau voyage",form,"p"));create.classList.add("vnew")}
+else{// Aucun voyage prévu : un modèle de la carte du prochain départ, à remplir sur place.
+create=h("div","vblank",h("div","vblankhead",h("div","",h("h2","","Ta prochaine destination"),h("p","","Remplis la carte pour lancer le voyage.")),h("span","vhex",h("b","","?"),h("small","","jours"))),form);
+ghosts=h("div","trips",...[["Programme","Jour par jour, avec la météo"],["Réservations","Transports, hébergement et billets"],["CheckList et valise","Rien d’oublié avant de partir"]].map(([a,b])=>h("div","vghost",h("strong","",a),h("span","",b),h("i",""),h("i",""))))}
+return[h("div","voyage",next.length?hero(next[0]):null,
+next.length>1?h("div","trips",...next.slice(1).map(x=>open(x,"trip",hex(x),info(x)))):null,
+create,
+ghosts,
+wishCard(),
+past.length?card("Souvenirs",h("div","trips",...past.map(x=>open(x,"trip past",info(x))))):null)]}
 
 /* ---------- Carte (OpenStreetMap) ---------- */
 const PLACES={"Cafés":'"amenity"="cafe"',"Bars":'"amenity"~"^(bar|pub)$"',"Restaurants":'"amenity"="restaurant"',"Musées":'"tourism"="museum"',"Parcs":'"leisure"="park"'};
@@ -218,5 +244,5 @@ return[h("div","voyage",head,...({carte:tabCarte,programme:tabProgramme,resa:tab
 pages.trips=trips;TABS.trips=titles.trips="Voyages";
 {const b=btn("Voyages",()=>{view="trips";tripId="";render()});b.dataset.v="trips";more.append(b)}
 {const base=signature;signature=()=>base()+tripId+tripTab}
-{const base=render;render=function(){base();document.body.classList.toggle("intrip",view==="trips"&&!!tripId);if(view==="trips"){$("add").hidden=true;document.querySelectorAll('[data-v="trips"]').forEach(b=>{if(b.style.order==="-1")b.style.order=99})}}}
+{const base=render;render=function(){base();document.body.classList.toggle("intrip",view==="trips"&&!!tripId);if(view==="trips"){$("add").hidden=true}}}
 })();

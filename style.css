@@ -244,9 +244,6 @@ body.intrip #titlebar>div:first-child{display:none}
 .vchip{display:inline-flex;align-items:center;gap:8px;border:2px solid #d5d8c4;border-radius:28px;padding:4px 6px 4px 14px}
 .vcheck{display:flex;align-items:center;gap:10px;min-height:44px}.vcheck .g{flex:1}
 .tform{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}.tform[hidden]{display:none}.tform>input,.tform>select,.tform>label{flex:1 1 140px;min-width:0}
-.trips{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
-.trips button.trip{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border-radius:18px;padding:16px;text-align:left;background:#fdf0b4}
-.trip b{font-size:18px}
 .tlink{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:2px solid #d5d8c4;border-radius:22px;background:#fff;font:700 13px Poppins,Arial,sans-serif;color:#1f4d3a;text-decoration:none}
 .tsearch{display:flex;flex-wrap:wrap;gap:8px}
 .tbarline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.vsearch{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.vsearch>.vyellow{margin-left:auto;background:#fdf0b4;border-color:#f7dc5b}.voyage .vsearch>.finder.open{flex:1 1 240px;width:auto;margin:0}.vsearch>.finder.open .findline{width:100%}.tmap>.cseg{align-self:flex-start;max-width:100%}.tbarline .vyellow{background:#fdf0b4;border-color:#f7dc5b}.tbarline>.vyellow{margin-left:auto}
@@ -267,3 +264,26 @@ body.intrip #titlebar>div:first-child{display:none}
 
 .vresa{background:#fdf0b4;border-radius:12px;padding:10px;border:0}.vsky{font-size:13px;min-height:1em}.vsky:empty{display:none}.vline>.x,.vcheck>.x{min-height:36px;min-width:36px;padding:0}.tform button.p{flex:none}.pop .tform{flex-direction:column;align-items:stretch}.pop .tform>*{flex:none}
 .vpin{background:#1f4d3a;border:3px solid #fff;border-radius:50%;box-shadow:0 1px 4px #0006}.vpin.saved{background:#f7dc5b;display:flex!important;align-items:center;justify-content:center;font-size:17px}.pop .box>.tlink{display:flex;margin:6px 0}
+
+/* Accueil des voyages */
+.voyage button.vhero,.voyage button.trip{display:grid;justify-content:stretch;align-items:center;text-align:left;white-space:normal;line-height:1.4;min-width:0}
+.voyage button.vhero{position:relative;grid-template-columns:minmax(0,1fr) auto;gap:18px;width:100%;padding:32px;border:0;border-radius:28px;color:#fff;overflow:hidden;background:var(--hex),linear-gradient(120deg,#1f4d3a,#2f6b4f)}
+.vinfo{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere;font:400 14px 'Libre Baskerville',Georgia,serif}.vinfo strong{font:700 22px/1.2 Poppins,Arial,sans-serif}
+.vhero .vinfo strong{font-size:clamp(34px,7vw,64px);color:#fdf0b4}
+.vhex{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;width:78px;height:88px;background:#f7dc5b;color:#142b05;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.vhex b{font:700 26px/1 Poppins,Arial,sans-serif}.vhex small{font:700 11px Poppins,Arial,sans-serif;color:#142b05}
+.vhero .vhex{width:120px;height:136px}.vhero .vhex b{font-size:44px}.vhero .vhex small{font-size:13px}
+.vfacts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding-top:18px;border-top:2px dashed #ffffff59;padding-right:64px}.vfacts span{padding:6px 14px;border-radius:999px;background:#ffffff1f;font-size:13px}
+.vbee{position:absolute;right:22px;bottom:14px;width:52px;height:40px;object-fit:contain}
+.trips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px}
+.voyage button.trip{grid-template-columns:auto minmax(0,1fr);gap:16px;padding:18px;border-radius:22px;background:#fff}
+.voyage button.trip.past{grid-template-columns:minmax(0,1fr);background:#f3f4e7;border-style:dashed}
+.voyage .vcard.vnew{background:#fde3e9}
+@media(max-width:700px){.voyage button.vhero{padding:22px;gap:12px}.vhero .vhex{width:84px;height:96px}.vhero .vhex b{font-size:30px}}
+.voyage .vcard.vwishes{background:#fdf0b4}.vwish{display:flex;flex-direction:column;gap:6px;min-width:0;padding:16px;border:2px dashed #e0aa28;border-radius:22px;background:#fff;overflow-wrap:anywhere}.vwish strong{font:700 19px Poppins,Arial,sans-serif;color:#1f4d3a}.vwish span{font-size:14px}.vwishacts{display:flex;align-items:center;gap:8px;margin-top:auto}.vwishacts .p{margin-right:auto;min-height:36px;font-size:12px}.vwishacts .x{min-width:36px;min-height:36px;padding:0}
+.vblank{display:flex;flex-direction:column;gap:20px;padding:28px;border-radius:28px;color:#fff;background:var(--hex),linear-gradient(120deg,#1f4d3a,#2f6b4f)}
+.vblankhead{display:flex;justify-content:space-between;align-items:center;gap:14px}.vblankhead h2{margin:0;color:#fdf0b4;font-size:clamp(26px,5vw,46px)}.vblankhead p{margin:6px 0 0}
+.vblank .vhex{width:96px;height:108px}.vblank .vhex b{font-size:40px}
+.vblank .tform{padding-top:18px;border-top:2px dashed #ffffff59}.vblank .tform button.p{background:#f7dc5b;border-color:#f7dc5b;color:#142b05}
+.vghost{display:flex;flex-direction:column;gap:8px;padding:18px;border:2px dashed #c3c8ad;border-radius:22px;background:#ffffff80}.vghost strong{font:700 17px Poppins,Arial,sans-serif;color:#1f4d3a}.vghost span{font-size:13px}.vghost i{height:10px;border-radius:5px;background:#e3e5d4}.vghost i:last-child{width:60%}
+@media(max-width:700px){.vblank{padding:20px}.vblank .vhex{width:72px;height:82px}.vblank .vhex b{font-size:28px}.vblank .tform>*{flex:1 1 100%}}

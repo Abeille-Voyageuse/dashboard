@@ -1,4 +1,5 @@
 // Blocs de la page Aujourd'hui et mode édition.
+const tabOrder=L=>[...new Set([...(L.tabs||[]),...Object.keys(TABS)])];
 const KINDS={agenda:["Mon programme","Moments du jour"],items:["À faire","Tâches du jour"],habits:["Mes habitudes","Alvéoles"],lecture:["Ma lecture","Livre en cours"],musique:["Ma musique","Playlist"],notes:["Notes","Texte libre"],semaine:["Ma semaine","Tâches des 7 jours"],reception:["Boîte de réception","Rappels à trier"]};
 const TABS={today:"Aujourd’hui",week:"Ma semaine",all:"Tâches",habits:"Habitudes",meals:"Repas",books:"Culture",music:"Musique"};
 const base6=()=>["agenda","items","habits","lecture","musique"].map((id,i)=>({id,size:1,color:"#ffffff",name:"",off:i>2}));
@@ -31,9 +32,9 @@ addEventListener("pointerup",e=>{if(!grab||!draft)return;const to=document.eleme
 let homed=false;
 const deskRender=render;render=function(){const L=layout();if(uid&&!homed){homed=true;if(L.home)view=L.home}
 deskRender();$("app").hidden=!uid||view==="edit";editor.hidden=view!=="edit";$("msg").hidden=view==="week"&&$("msg").textContent==="Synchronisé.";sub.hidden=["week","edit","meals"].includes(view);$("export").parentNode.hidden=view==="week";
-document.querySelectorAll("#bar [data-v],#more [data-v]").forEach(b=>b.style.order=(L.tabs||Object.keys(TABS)).indexOf(b.dataset.v));
+document.querySelectorAll("#bar [data-v],#more [data-v]").forEach(b=>b.style.order=tabOrder(L).indexOf(b.dataset.v));
 $("bar").hidden=more.hidden=!uid||view==="edit";
-if(view==="edit"){if(!draft){draft=blocks_();tabs={hide:[...L.hide],order:[...(L.tabs||Object.keys(TABS))]};home=L.home||"today"}h1.textContent="Mode édition";drawEditor();return}
+if(view==="edit"){if(!draft){draft=blocks_();tabs={hide:[...L.hide],order:tabOrder(L)};home=L.home||"today"}h1.textContent="Mode édition";drawEditor();return}
 const cfg=blocks_();for(const id in KINDS){const n=node(id);n.style.cssText="";if(extras[id])n.hidden=true}
 if(view!=="today")return;for(const id in KINDS){const i=cfg.findIndex(b=>b.id===id),b=cfg[i],n=node(id);if(!b||b.off){n.hidden=true;continue}n.hidden=false;const name=b.name||(id==="habits"?"Ma ruche d’habitudes":KINDS[id][0]);if(extras[id])fillExtra(id,name);
 n.style.order=i+1;n.style.gridColumn=innerWidth>=1000?"span "+b.size:"1/-1";const inner=id==="habits"?n.firstChild:n;if(inner)inner.style.background=b.color;const h=n.querySelector("h2");if(h)h.textContent=name}
