@@ -23,12 +23,11 @@ const form=tripForm(fields,"Enregistrer",v=>{if(v.endDate&&v.date&&v.endDate<v.d
 fields.forEach(([n],i)=>form.elements[i].value=x[n]||"");box.append(form,btn("Annuler",()=>dlg.close()));dlg.append(box);dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal()});
 b.className="x";b.setAttribute("aria-label","Modifier "+x.title);b.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 2zM14.5 5.5l3 3"/></svg>';return b}
 
-// Google Maps : chargé seulement quand un voyage en a besoin.
-let gmapsLoad;const loadGoogle=()=>gmapsLoad||=new Promise((ok,ko)=>{if(typeof GOOGLE_MAPS_KEY==="undefined")return ko(Error("cle"));const s=el("script");window.tripMapsReady=ok;
-s.src="https://maps.googleapis.com/maps/api/js?key="+encodeURIComponent(GOOGLE_MAPS_KEY)+"&loading=async&language=fr&callback=tripMapsReady";s.onerror=()=>{gmapsLoad=null;s.remove();ko(Error("reseau"))};document.head.append(s)});
-window.gm_authFailure=()=>say("Google Maps refuse la clé : vérifie les restrictions et la facturation.");
-async function placesLib(){await loadGoogle();return google.maps.importLibrary("places")}
-async function geocode(q){const{Place}=await placesLib(),{places}=await Place.searchByText({textQuery:q,fields:["location"],maxResultCount:1});const l=places[0]?.location;return l?{lat:l.lat(),lon:l.lng()}:null}
+// Carte : Leaflet (copié dans vendor/), tuiles OpenStreetMap, lieux Overpass, adresses Nominatim. Aucune clé.
+let leafletLoad;const loadLeaflet=()=>leafletLoad||=new Promise((ok,ko)=>{const css=el("link");css.rel="stylesheet";css.href="vendor/leaflet/leaflet.css";const js=el("script");js.src="vendor/leaflet/leaflet.js";js.onload=ok;js.onerror=()=>{leafletLoad=null;js.remove();ko(Error("reseau"))};document.head.append(css,js)});
+// Nominatim demande au plus une requête par seconde.
+let nextGeo=0;async function geocode(q){const wait=Math.max(0,nextGeo-Date.now());nextGeo=Date.now()+wait+1100;await new Promise(ok=>setTimeout(ok,wait));
+const l=(await getJson("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=fr&q="+encodeURIComponent(q)))[0];return l?{lat:+l.lat,lon:+l.lon}:null}
 // Loupe dépliante, la même que pour les films.
 function loupeBar(name,submit){const box=h("form","finder"),lineBox=h("div","findline"),input=el("input");input.type="search";input.placeholder=name;input.setAttribute("aria-label",name);input.tabIndex=-1;
 const loupe=btn("",()=>{const open=box.classList.contains("open");if(open&&input.value.trim())return submit(input.value.trim());box.classList.toggle("open",!open);loupe.setAttribute("aria-expanded",String(!open));input.tabIndex=open?-1:0;if(!open)input.focus()});
@@ -45,44 +44,47 @@ card("Nouveau voyage",tripForm([["title","Destination","text",true],["start","D�
 if(v.end<v.start)return tell("Le retour est avant le départ.");let pos=null;try{pos=await geocode(v.title)}catch{}
 tripAdd("trip",{...v,trip:"",...pos})})))]}
 
-/* ---------- Carte (Google Maps) ---------- */
-const PLACES={"Cafés":["cafe"],"Restaurants":["restaurant"],"Musées":["museum"],"Parcs":["park"]};
+/* ---------- Carte (OpenStreetMap) ---------- */
+const PLACES={"Cafés":'"amenity"="cafe"',"Bars":'"amenity"~"^(bar|pub)$"',"Restaurants":'"amenity"="restaurant"',"Musées":'"tourism"="museum"',"Parcs":'"leisure"="park"'};
 const maps={};
-const gmaps=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.title)+(p.gid?"&query_place_id="+p.gid:"%20"+p.lat+","+p.lon);
-function savePlace(p){if(tripRows("tplace").some(x=>p.gid?x.gid===p.gid:x.title===p.title))return say("Déjà dans tes envies.");tripAdd("tplace",p)}
-// Note et horaires ne sont demandés qu'au clic : ce sont les données les plus chères.
-async function openPlace(m,marker,p,saved){const box=h("div","tpop",h("b","",p.title),p.kind?h("span","",p.kind):null,p.address?h("span","",p.address):null),more=h("div","tpop");
-const maps_=link("Voir sur Google Maps",gmaps(p));box.append(more,saved?btn("Retirer de mes envies",()=>{m.info.close();change(saved,{del:true})}):btn("Ajouter à mes envies",()=>{m.info.close();savePlace(p)}),maps_);
-m.info.setContent(box);m.info.open({map:m.map,anchor:marker});if(!p.gid)return;
-try{const{Place}=await placesLib(),place=new Place({id:p.gid,requestedLanguage:"fr"});await place.fetchFields({fields:["rating","userRatingCount","regularOpeningHours","googleMapsURI"]});
-if(place.rating)more.append(h("span","","★ "+String(place.rating).replace(".",",")+" sur 5 · "+place.userRatingCount+" avis"));
-const hours=place.regularOpeningHours?.weekdayDescriptions;if(hours)more.append(h("small","",hours[(new Date().getDay()+6)%7]));if(place.googleMapsURI)maps_.href=place.googleMapsURI}catch{more.append(h("small","","Note et horaires indisponibles."))}}
-const marker=(m,p,saved)=>{const k=new google.maps.Marker({map:m.map,position:{lat:p.lat,lng:p.lon},title:p.title,label:saved?{text:"🐝",fontSize:"22px"}:undefined});k.addListener("click",()=>openPlace(m,k,p,saved));return k};
-function drawSaved(m,id){m.saved.forEach(k=>k.setMap(null));m.saved=tripRows("tplace",id).filter(x=>x.lat).map(x=>marker(m,x,x))}
-const clearFound=m=>{m.found.forEach(k=>k.setMap(null));m.found=[]};
-function mapFor(trip){let m=maps[trip.id];if(m){if(m.map)setTimeout(()=>drawSaved(m,trip.id));if(!m.failed)return m.box}
+function openWith(p){const dlg=el("dialog"),at=p.lat+","+p.lon,name=encodeURIComponent(p.title);dlg.className="pop";
+const box=h("div","box",h("h2","","Ouvrir « "+p.title+" » avec"),link("Plans","https://maps.apple.com/?ll="+at+"&q="+name),link("Google Maps","https://www.google.com/maps/search/?api=1&query="+name+"%20"+at),link("Waze","https://waze.com/ul?ll="+at+"&navigate=yes"),btn("Fermer",()=>dlg.close()));
+box.querySelectorAll("a").forEach(a=>a.onclick=()=>dlg.close());dlg.append(box);dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal()}
+const openBtn=p=>{const b=btn("Ouvrir",()=>openWith(p));b.setAttribute("aria-label","Ouvrir "+p.title);return b};
+function savePlace(p){if(tripRows("tplace").some(x=>x.title===p.title&&Math.abs(x.lat-p.lat)<.001&&Math.abs(x.lon-p.lon)<.001))return say("Déjà dans tes envies.");tripAdd("tplace",p)}
+function popup(m,p,saved){return h("div","tpop",h("b","",p.title),p.kind?h("span","",p.kind):null,p.address?h("span","",p.address):null,p.hours?h("small","","Horaires : "+p.hours):null,p.site&&/^https?:\/\//i.test(p.site)?link("Site web",p.site):null,
+saved?btn("Retirer de mes envies",()=>{m.map.closePopup();change(saved,{del:true})}):btn("Ajouter à mes envies",()=>{m.map.closePopup();savePlace(p)}),openBtn(p))}
+const marker=(m,p,saved)=>L.marker([p.lat,p.lon],{title:p.title,icon:L.divIcon({className:saved?"vpin saved":"vpin",html:saved?"🐝":"",iconSize:saved?[30,30]:[18,18]})}).addTo(m.map).bindPopup(()=>popup(m,p,saved));
+function drawSaved(m,id){m.saved.forEach(k=>k.remove());m.saved=tripRows("tplace",id).filter(x=>x.lat).map(x=>marker(m,x,x))}
+const clearFound=m=>{m.found.forEach(k=>k.remove());m.found=[]};
+function mapFor(trip){let m=maps[trip.id];if(m){if(m.map)setTimeout(()=>{m.map.invalidateSize();drawSaved(m,trip.id)});if(!m.failed)return m.box}
 const box=h("div","tmap"),canvas=h("div","tcanvas"),chips=h("div","seg cseg"),status=h("p","tstatus");status.setAttribute("role","status");
-m=maps[trip.id]={box,found:[],saved:[],current:null};
+m=maps[trip.id]={box,found:[],saved:[],current:null,run:0};
 const mark=b=>chips.querySelectorAll("button").forEach(c=>c.className=c===b?"sel":"");
-const search=async name=>{if(!m.map)return;const c=m.map.getCenter(),ne=m.map.getBounds().getNorthEast(),radius=Math.min(2000,Math.max(300,Math.hypot((ne.lat()-c.lat())*111000,(ne.lng()-c.lng())*111000*Math.cos(c.lat()*Math.PI/180))));
-status.textContent="Recherche…";try{const{Place}=await placesLib(),{places}=await Place.searchNearby({fields:["id","displayName","location","formattedAddress"],locationRestriction:{center:c,radius},includedPrimaryTypes:PLACES[name],maxResultCount:20,language:"fr"});
-if(m.current!==name)return;clearFound(m);m.found=places.map(x=>marker(m,{gid:x.id,title:x.displayName,kind:name,lat:x.location.lat(),lon:x.location.lng(),address:x.formattedAddress||""}));
-status.textContent=places.length?places.length+(places.length>1?" lieux":" lieu"):"Aucun lieu ici."}catch(e){console.error(e);status.textContent="Recherche Google indisponible (quota, clé ou réseau)."}};
-const all=btn("Tout",()=>{m.current=null;clearFound(m);status.textContent="";mark(all)});all.className="sel";chips.append(all);
+const search=async name=>{if(!m.map)return;const run=++m.run;clearFound(m);if(m.map.getZoom()<13){status.textContent="Zoome davantage pour chercher.";return}
+const b=m.map.getBounds(),area=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].join(",");status.textContent="Recherche…";
+try{const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:new URLSearchParams({data:"[out:json][timeout:20];nwr["+PLACES[name]+"][name]("+area+");out center 60;"})});if(!r.ok)throw Error(r.status);
+const{elements}=await r.json();if(run!==m.run||m.current!==name)return;
+m.found=elements.map(e=>{const t=e.tags,c=e.center||e;return marker(m,{title:t.name,kind:name,lat:c.lat,lon:c.lon,address:[t["addr:housenumber"],t["addr:street"]].filter(Boolean).join(" "),hours:t.opening_hours||"",site:t.website||""})});
+status.textContent=elements.length?elements.length+(elements.length>1?" lieux":" lieu"):"Aucun lieu ici."}catch(e){console.error(e);if(run===m.run)status.textContent="Recherche indisponible, réessaie dans un instant."}};
+const all=btn("Tout",()=>{m.current=null;m.run++;clearFound(m);status.textContent="";mark(all)});all.className="sel";chips.append(all);
 for(const name of Object.keys(PLACES)){const b=btn(name,()=>{m.current=name;mark(b);search(name)});chips.append(b)}
 const zone=btn("Chercher dans cette zone",()=>m.current?search(m.current):(status.textContent="Choisis d’abord une catégorie."));zone.className="vyellow";
-const find=loupeBar("Aller à une adresse",async q=>{if(!m.map)return;try{const p=await geocode(q+", "+trip.title);if(p){m.map.setCenter({lat:p.lat,lng:p.lon});m.map.setZoom(16);status.textContent=""}else status.textContent="Adresse introuvable."}catch{status.textContent="Recherche indisponible."}});
-box.append(h("div","tbarline",chips,h("div","vsearch",zone,find)),canvas,status);
-(async()=>{await loadGoogle();const{Map,InfoWindow}=await google.maps.importLibrary("maps");await google.maps.importLibrary("marker");
-let pos=trip.gpos||(trip.lat?{lat:trip.lat,lng:trip.lon}:null);if(!pos){const p=await geocode(trip.title).catch(()=>null);if(p){pos={lat:p.lat,lng:p.lon};trip.lat=p.lat;trip.lon=p.lon;trip.u=Date.now();sync()}}
-m.map=new Map(canvas,{center:pos||{lat:46.6,lng:2.4},zoom:pos?14:5,mapTypeControl:false,streetViewControl:false,clickableIcons:false});m.info=new InfoWindow();drawSaved(m,trip.id)})()
-.catch(e=>{m.failed=true;status.textContent=e.message==="cle"?"Clé Google absente : ajoute-la dans config.js.":"Carte indisponible (connexion ?)."});return box}
+const find=loupeBar("Aller à une adresse",async q=>{if(!m.map)return;try{const p=await geocode(q+", "+trip.title);if(p){m.map.setView([p.lat,p.lon],16);status.textContent=""}else status.textContent="Adresse introuvable."}catch{status.textContent="Recherche indisponible."}});
+// Sur la carte, la barre d'adresse reste ouverte : la loupe lance la recherche.
+find.classList.add("open");const field=find.querySelector("input"),go=find.querySelector(".loupe");field.tabIndex=0;go.removeAttribute("aria-expanded");go.onclick=()=>find.requestSubmit();
+find.onkeydown=e=>{if(e.key==="Escape")field.value=""};
+box.append(chips,h("div","vsearch",find,zone),canvas,status);
+(async()=>{await loadLeaflet();let pos=trip.lat?{lat:trip.lat,lon:trip.lon}:null;if(!pos){pos=await geocode(trip.title).catch(()=>null);if(pos){trip.lat=pos.lat;trip.lon=pos.lon;trip.u=Date.now();sync()}}
+m.map=L.map(canvas).setView(pos?[pos.lat,pos.lon]:[46.6,2.4],pos?14:5);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,referrerPolicy:"strict-origin-when-cross-origin",attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m.map);drawSaved(m,trip.id)})()
+.catch(e=>{console.error(e);m.failed=true;status.textContent="Carte indisponible (connexion ?)."});return box}
 const tripDays=t=>{const out=[],d=new Date(t.start+"T12:00"),end=new Date(t.end+"T12:00");while(d<=end&&out.length<60){out.push(d.toLocaleDateString("sv"));d.setDate(d.getDate()+1)}return out};
 function daySelect(trip,p){const s=el("select");s.setAttribute("aria-label","Jour pour "+p.title);for(const[v,t]of[["","+ Jour"],...tripDays(trip).map((d,i)=>[d,"Jour "+(i+1)])]){const o=el("option",t);o.value=v;s.append(o)}
 s.onchange=()=>{if(s.value)tripAdd("tplan",{title:p.title,date:s.value,time:""})};return s}
 function tabCarte(trip){const places=tripRows("tplace"),planned=tripRows("tplan");
 const rows=places.map(p=>{const on=planned.find(x=>x.title===p.title),n=on?tripDays(trip).indexOf(on.date)+1:0;
-return h("div","vline",h("span","g",h("b","vname",p.title),h("small","",(p.kind||"Lieu")+" · "+(n?"Jour "+n:"à placer"))),removeBtn(p),h("div","vacts",daySelect(trip,p),link("Maps",gmaps(p))))});
+return h("div","vline",h("span","g",h("b","vname",p.title),h("small","",(p.kind||"Lieu")+" · "+(n?"Jour "+n:"à placer"))),removeBtn(p),h("div","vacts",daySelect(trip,p),openBtn(p)))});
 const side=card("Mes envies 🐝",...(rows.length?rows:[h("p","","Touche un lieu sur la carte pour l’ajouter.")]));side.classList.add("vside");
 return[h("div","vmaprow",mapFor(trip),side)]}
 
