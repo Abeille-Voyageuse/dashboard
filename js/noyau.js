@@ -13,7 +13,9 @@ async function open_(s){const[i,c]=s.split(".");return JSON.parse(new TextDecode
 // Fusion élément par élément : la modification la plus récente gagne.
 function merge(o){const m=new Map(data.items.map(x=>[x.id,x]));for(const x of o.items){const y=m.get(x.id);if(!y||x.u>y.u)m.set(x.id,x)}data.items=[...m.values()]}
 let queue=Promise.resolve();
-const sync=()=>queue=queue.then(doSync).catch(()=>say("Hors ligne ou erreur : gardé sur cet appareil."));
+// Copie chiffrée sur l’appareil avant tout appel réseau : rien n’est perdu hors ligne.
+const keep_=async()=>{if(uid&&key)localStorage.setItem("dash:"+uid,await seal())};
+const sync=()=>queue=queue.then(async()=>{await keep_();await doSync()}).catch(()=>say("Hors ligne ou erreur : gardé sur cet appareil."));
 async function doSync(){for(let n=0;n<3;n++){
 const{data:row,error}=await sb.from("dashboard_data").select("blob,version").eq("user_id",uid).maybeSingle();if(error)throw error;
 if(row){merge(await open_(row.blob));version=row.version}
@@ -21,7 +23,7 @@ const blob=await seal();localStorage.setItem("dash:"+uid,blob);
 const q=row?sb.from("dashboard_data").update({blob,version:version+1,updated_at:new Date().toISOString()}).eq("user_id",uid).eq("version",version):sb.from("dashboard_data").insert({blob});
 const r=await q.select("version");if(!r.error&&r.data.length){say("Synchronisé.");render();return}}
 throw Error("conflit")}
-async function start(user){uid=user.id;const local=localStorage.getItem("dash:"+uid);if(local)data=await open_(local);
+async function start(user){uid=user.id;try{localStorage.setItem("dash:last",uid)}catch{}const local=localStorage.getItem("dash:"+uid);if(local)data=await open_(local);
 $("login").hidden=true;$("app").hidden=false;render();await sync()}
 async function enter(isNew){if(!$("login").reportValidity())return;say("Un instant…");const mail=$("mail").value.trim().toLowerCase(),d=await derive(mail,$("pw").value);
 const cred={email:mail,password:d.auth},{data:r,error}=isNew?await sb.auth.signUp(cred):await sb.auth.signInWithPassword(cred);
