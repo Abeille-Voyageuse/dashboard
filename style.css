@@ -225,3 +225,42 @@ h1[data-ico]::before{width:1.2em;height:1.2em;margin-right:.3em;vertical-align:-
 .pop form h2{text-align:center;font-size:19px;line-height:1.4;color:#1f4d3a;overflow-wrap:anywhere}
 .mtools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-left:auto}
 label.fait{color:#8a8f80;opacity:.6}
+/* Voyages */
+body.intrip #titlebar>div:first-child{display:none}
+.voyage{display:flex;flex-direction:column;gap:16px;width:100%}
+.vhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.vhead h2{margin:0;font:700 32px Poppins,Arial,sans-serif;color:#1f4d3a}.vhead em{font-size:14px}
+.vtools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.vtools button{min-height:36px;padding:0 12px;font-size:12px}
+.vcard{box-sizing:border-box;min-width:0;background:#fff;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.vcard h2{margin:0;font:700 19px Poppins,Arial,sans-serif;color:#1f4d3a}.vcard p{margin:0}
+.vrow{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.vrow>.vcard{flex:1 1 280px}
+.vrow>.vtotal{flex:1 1 260px}.vrow>.vcats{flex:2 1 460px}
+.vline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-bottom:1px solid #d5d8c4;padding:10px 0;font-size:14px;overflow-wrap:anywhere}
+.vline .g{flex:1;min-width:110px;display:flex;flex-direction:column}.vline>b{font:600 13px Poppins,Arial,sans-serif;color:#1f4d3a;white-space:nowrap}
+.vname{font:700 14px Poppins,Arial,sans-serif;color:#1f4d3a}.vline select{width:auto;max-width:110px}
+.vacts{display:flex;flex-wrap:wrap;gap:6px;width:100%}.vacts button,.vacts .tlink{min-height:36px;font-size:12px;padding:0 10px}
+.vadd>button{width:100%}.vcard>.vadd>button.p{width:auto}
+.tdays{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;align-items:start}
+.vchip{display:inline-flex;align-items:center;gap:8px;border:2px solid #d5d8c4;border-radius:28px;padding:4px 6px 4px 14px}
+.vcheck{display:flex;align-items:center;gap:10px;min-height:44px}.vcheck .g{flex:1}
+.tform{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}.tform[hidden]{display:none}.tform>input,.tform>select,.tform>label{flex:1 1 140px;min-width:0}
+.trips{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.trips button.trip{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border-radius:18px;padding:16px;text-align:left;background:#fdf0b4}
+.trip b{font-size:18px}
+.tlink{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:2px solid #d5d8c4;border-radius:22px;background:#fff;font:700 13px Poppins,Arial,sans-serif;color:#1f4d3a;text-decoration:none}
+.tsearch{display:flex;flex-wrap:wrap;gap:8px}
+.tbarline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tbarline>.vyellow{margin-left:auto;background:#fdf0b4;border-color:#f7dc5b}
+.vmaprow{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.vmaprow>.tmap{flex:3 1 520px;min-width:0;display:flex;flex-direction:column;gap:8px}.vmaprow>.vside{flex:1 1 290px}
+.twrap{position:relative}.tcanvas{height:520px;max-height:65vh;border-radius:22px;overflow:hidden;background:#e8ead8;position:relative;z-index:0}
+.tbee{display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #1f4d3a;border-radius:50%;font-size:20px}
+.tpop{display:flex;flex-direction:column;gap:6px;min-width:180px}
+.tbig{font:700 40px Poppins,Arial,sans-serif;color:#1f4d3a}
+.vcat{display:flex;flex-direction:column;gap:6px}.vcathead{display:flex;align-items:center;gap:6px;font-size:14px}.vcathead .g{flex:1}.vcathead b{font:600 13px Poppins,Arial,sans-serif}
+.vcathead input{width:74px;min-height:34px;padding:2px 8px}
+.tbar{height:12px;border-radius:6px;background:#f3f4e7;overflow:hidden}.tbar i{display:block;height:100%;background:#1f4d3a}.tbar.over i{background:#c0453a}
+/* Titre et onglets du dashboard sur une seule ligne */
+@media(min-width:900px){#titlebar{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important}#titlebar>:first-child{flex:none}#titlebar h1{white-space:nowrap;font-size:clamp(24px,2.6vw,40px)}
+#titlebar>#bar{min-width:0;margin-left:auto;gap:6px;overflow-x:auto;scrollbar-width:none}#titlebar>#bar button{white-space:nowrap;flex:none;padding-left:clamp(8px,.9vw,18px);padding-right:clamp(8px,.9vw,18px)}}
+.voyage .cseg{max-width:100%;overflow-x:auto;margin:0}.voyage .cseg button{white-space:nowrap;flex:none}
+.voyage form.finder{align-self:flex-end;margin:0}.voyage form.finder.open{align-self:stretch}
+.tmap .tcanvas{width:100%}.tstatus{margin:0;min-height:1em}
