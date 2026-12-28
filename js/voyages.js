@@ -2,11 +2,11 @@
 // Tout est isolé ici pour ne pas entrer en conflit avec les noms des autres fichiers.
 (()=>{
 let tripId="",tripTab="carte";
-const TRIP_TABS=[["programme","Programme"],["carte","Carte"],["resa","Réservations"],["valise","Valise"],["budget","Budget"]];
+const TRIP_TABS=[["programme","Programme"],["carte","Carte"],["resa","Réservations"],["check","CheckList"],["valise","Valise"],["budget","Budget"]];
 const h=(tag,cls,...kids)=>{const e=el(tag);if(cls)e.className=cls;e.append(...kids.filter(v=>v!==null&&v!==undefined&&v!==false&&v!==""));return e};
 const tripRows=(k,id=tripId)=>of(k).filter(x=>x.trip===id);
 const tripAdd=(k,o)=>add_({k,list:"Voyage",trip:tripId,...o});
-const euro=n=>(+n||0).toLocaleString("fr-FR",{maximumFractionDigits:2})+" €";
+const euro=n=>(+n||0).toLocaleString("fr-FR",{minimumFractionDigits:Number.isInteger(+n||0)?0:2,maximumFractionDigits:2})+" €";
 const when=d=>d?frd(d,{day:"numeric",month:"short",year:"numeric"}):"";
 const card=(title,...kids)=>h("div","vcard",h("h2","",title),...kids);
 // « + Ajouter » ne montre le formulaire qu'au clic, comme sur la maquette.
@@ -17,6 +17,11 @@ const link=(text,url)=>{const a=h("a","tlink",text);a.href=url;a.target="_blank"
 function tripForm(fields,label,done){const f=h("form","tform"),inputs={};for(const[n,t,type="text",req]of fields){let i;if(Array.isArray(type)){i=el("select");for(const v of type){const o=el("option",v);o.value=v;i.append(o)}}else{i=el("input");i.type=type;i.placeholder=t;if(type==="number"){i.min=0;i.step="0.01"}}i.required=!!req;i.setAttribute("aria-label",t);inputs[n]=i;f.append(type==="date"||type==="time"?h("label","fl",t,i):i)}
 const ok=el("button",label);ok.type="submit";ok.className="p";f.append(ok);f.onsubmit=e=>{e.preventDefault();done(Object.fromEntries(Object.entries(inputs).map(([n,i])=>[n,i.value.trim()])))};return f}
 const removeBtn=(x,then)=>{const b=btn("✕",()=>{then?.();change(x,{del:true})});b.className="x";b.setAttribute("aria-label","Retirer "+x.title);return b};
+
+function editBtn(x,fields,save){const b=btn("",()=>{const dlg=el("dialog"),box=h("div","box",h("h2","","Modifier"));dlg.className="pop";
+const form=tripForm(fields,"Enregistrer",v=>{if(v.endDate&&v.date&&v.endDate<v.date)return tell("La fin est avant le début.");dlg.close();(save||(v=>change(x,v)))(v)});
+fields.forEach(([n],i)=>form.elements[i].value=x[n]||"");box.append(form,btn("Annuler",()=>dlg.close()));dlg.append(box);dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal()});
+b.className="x";b.setAttribute("aria-label","Modifier "+x.title);b.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 2zM14.5 5.5l3 3"/></svg>';return b}
 
 // Google Maps : chargé seulement quand un voyage en a besoin.
 let gmapsLoad;const loadGoogle=()=>gmapsLoad||=new Promise((ok,ko)=>{if(typeof GOOGLE_MAPS_KEY==="undefined")return ko(Error("cle"));const s=el("script");window.tripMapsReady=ok;
@@ -35,13 +40,13 @@ function tripsHome(){const t=day(0),all=of("trip").sort((a,b)=>(a.start||"").loc
 const tile=x=>{const b=btn("",()=>{tripId=x.id;tripTab="carte";render()});b.className="trip";const n=Math.round((new Date(x.start+"T12:00")-new Date(t+"T12:00"))/864e5);
 b.append(h("b","",x.title),h("span","",when(x.start)+" au "+when(x.end)),h("em","",x.end<t?"Souvenir":n>0?"Dans "+n+(n>1?" jours":" jour"):"En cours"));return b};
 const group=(title,list,empty)=>card(title,list.length?h("div","trips",...list.map(tile)):h("p","",empty));
-return[group("À venir",all.filter(x=>x.end>=t),"Aucun voyage prévu."),group("Passés",all.filter(x=>x.end<t).reverse(),"Aucun voyage passé."),
+return[h("div","voyage",group("À venir",all.filter(x=>x.end>=t),"Aucun voyage prévu."),group("Passés",all.filter(x=>x.end<t).reverse(),"Aucun voyage passé."),
 card("Nouveau voyage",tripForm([["title","Destination","text",true],["start","Départ","date",true],["end","Retour","date",true]],"Créer",async v=>{
 if(v.end<v.start)return tell("Le retour est avant le départ.");let pos=null;try{pos=await geocode(v.title)}catch{}
-tripAdd("trip",{...v,trip:"",...pos})}))]}
+tripAdd("trip",{...v,trip:"",...pos})})))]}
 
 /* ---------- Carte (Google Maps) ---------- */
-const PLACES={"Cafés":["cafe"],"Restaurants":["restaurant"],"Boulangeries":["bakery"],"Musées":["museum"],"Parcs":["park"]};
+const PLACES={"Cafés":["cafe"],"Restaurants":["restaurant"],"Musées":["museum"],"Parcs":["park"]};
 const maps={};
 const gmaps=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.title)+(p.gid?"&query_place_id="+p.gid:"%20"+p.lat+","+p.lon);
 function savePlace(p){if(tripRows("tplace").some(x=>p.gid?x.gid===p.gid:x.title===p.title))return say("Déjà dans tes envies.");tripAdd("tplace",p)}
@@ -67,7 +72,7 @@ const all=btn("Tout",()=>{m.current=null;clearFound(m);status.textContent="";mar
 for(const name of Object.keys(PLACES)){const b=btn(name,()=>{m.current=name;mark(b);search(name)});chips.append(b)}
 const zone=btn("Chercher dans cette zone",()=>m.current?search(m.current):(status.textContent="Choisis d’abord une catégorie."));zone.className="vyellow";
 const find=loupeBar("Aller à une adresse",async q=>{if(!m.map)return;try{const p=await geocode(q+", "+trip.title);if(p){m.map.setCenter({lat:p.lat,lng:p.lon});m.map.setZoom(16);status.textContent=""}else status.textContent="Adresse introuvable."}catch{status.textContent="Recherche indisponible."}});
-box.append(h("div","tbarline",chips,zone),find,canvas,status);
+box.append(h("div","tbarline",chips,h("div","vsearch",zone,find)),canvas,status);
 (async()=>{await loadGoogle();const{Map,InfoWindow}=await google.maps.importLibrary("maps");await google.maps.importLibrary("marker");
 let pos=trip.gpos||(trip.lat?{lat:trip.lat,lng:trip.lon}:null);if(!pos){const p=await geocode(trip.title).catch(()=>null);if(p){pos={lat:p.lat,lng:p.lon};trip.lat=p.lat;trip.lon=p.lon;trip.u=Date.now();sync()}}
 m.map=new Map(canvas,{center:pos||{lat:46.6,lng:2.4},zoom:pos?14:5,mapTypeControl:false,streetViewControl:false,clickableIcons:false});m.info=new InfoWindow();drawSaved(m,trip.id)})()
@@ -77,19 +82,50 @@ function daySelect(trip,p){const s=el("select");s.setAttribute("aria-label","Jou
 s.onchange=()=>{if(s.value)tripAdd("tplan",{title:p.title,date:s.value,time:""})};return s}
 function tabCarte(trip){const places=tripRows("tplace"),planned=tripRows("tplan");
 const rows=places.map(p=>{const on=planned.find(x=>x.title===p.title),n=on?tripDays(trip).indexOf(on.date)+1:0;
-return h("div","vline",h("span","g",h("b","vname",p.title),h("small","",(p.kind||"Lieu")+" · "+(n?"Jour "+n:"à placer"))),daySelect(trip,p),link("Maps",gmaps(p)),removeBtn(p))});
+return h("div","vline",h("span","g",h("b","vname",p.title),h("small","",(p.kind||"Lieu")+" · "+(n?"Jour "+n:"à placer"))),removeBtn(p),h("div","vacts",daySelect(trip,p),link("Maps",gmaps(p))))});
 const side=card("Mes envies 🐝",...(rows.length?rows:[h("p","","Touche un lieu sur la carte pour l’ajouter.")]));side.classList.add("vside");
 return[h("div","vmaprow",mapFor(trip),side)]}
+
+/* ---------- Météo (Open-Meteo, sans clé) ---------- */
+const forecasts={};
+const icon=c=>c===0?"☀️":c<3?"🌤️":c===3?"☁️":c<50?"🌫️":c<70?"🌧️":c<80?"❄️":c<85?"🌧️":c<95?"❄️":"⛈️";
+const getJson=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json()};
+async function forecast(trip){let{lat,lon}=trip;if(!lat){const g=(await getJson("https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name="+encodeURIComponent(trip.title))).results?.[0];if(!g)throw Error("lieu");lat=g.latitude;lon=g.longitude}
+return(await getJson("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=16")).daily}
+async function weather(trip,sky,note){if(trip.end<day(0))return;if(trip.start>day(15)){note.textContent="La météo s’affichera environ 15 jours avant le départ.";return}
+const id=trip.id+trip.title;try{let c=forecasts[id];if(!c||Date.now()-c.at>36e5)c=forecasts[id]={at:Date.now(),d:await forecast(trip)};const f=c.d;
+f.time.forEach((d,i)=>{const max=f.temperature_2m_max[i],rain=f.precipitation_probability_max[i];if(sky[d]&&max!=null)sky[d].textContent=icon(f.weather_code[i])+" "+Math.round(f.temperature_2m_min[i])+"° / "+Math.round(max)+"°"+(rain==null?"":" · pluie "+rain+" %")});
+note.replaceChildren(link("Météo : Open-Meteo.com","https://open-meteo.com/"))}catch{note.textContent="Météo indisponible pour le moment."}}
+
+/* ---------- Checklist (les mêmes tâches que dans « Tâches ») ---------- */
+const checkList=trip=>of("liste").find(l=>l.id===trip.check)||of("liste").find(l=>l.title==="Checklist — "+trip.title);
+function addTasks(trip,titles){let l=checkList(trip);if(!l){l={id:crypto.randomUUID(),k:"liste",list:"Liste",title:"Checklist — "+trip.title,color:"#cfe5c8",done:false,del:false,u:Date.now()};data.items.push(l)}
+if(trip.check!==l.id){trip.check=l.id;trip.u=Date.now()}
+const have=new Set(data.items.filter(x=>!x.k&&!x.del&&x.list===l.title).map(x=>x.title));
+for(const title of titles)if(!have.has(title))data.items.push({id:crypto.randomUUID(),title,list:l.title,date:"",done:false,del:false,u:Date.now()});render();sync()}
+function tabCheck(trip){const l=checkList(trip),rows=l?data.items.filter(x=>!x.k&&!x.del&&!x.days&&!x.parent&&x.list===l.title).sort((a,b)=>a.done-b.done||(a.date||"9").localeCompare(b.date||"9")):[];
+const item=x=>{const row=h("label","vcheck"+(x.done?" fait":"")),i=el("input");i.type="checkbox";i.checked=x.done;i.onchange=()=>finish(x,i.checked);
+row.append(i,h("span","g",x.title,x.date?h("small","","Pour le "+when(x.date)):null),editBtn(x,[["title","Tâche","text",true],["date","Échéance","date"]]),removeBtn(x));return row};
+return[card("CheckList",h("p","",l?"Aussi dans Tâches, liste « "+l.title+" ».":"Les tâches ajoutées ici apparaissent aussi dans Tâches."),...rows.map(item),
+addBox("+ Ajouter",tripForm([["title","Tâche","text",true]],"Ajouter",v=>addTasks(trip,[v.title]))),
+btn("Ajouter les essentiels",()=>addTasks(trip,["Vérifier la pièce d’identité","Enregistrement en ligne","Assurance voyage","Télécharger les billets","Arroser les plantes","Fermer l’eau et le gaz"])))]}
 
 /* ---------- Programme ---------- */
 const calTask=x=>x.cal&&data.items.find(i=>i.id===x.cal&&!i.del);
 function toCalendar(x){const id=crypto.randomUUID();data.items.push({id,title:x.title,list:"Boîte de réception",date:x.date,time:x.time||"",done:false,del:false,u:Date.now()});change(x,{cal:id})}
 const dropCal=x=>{const t=calTask(x);if(t){t.del=true;t.u=Date.now()}};
 function tabProgramme(trip){const plan=tripRows("tplan"),todo=tripRows("tplace").filter(p=>!plan.some(x=>x.title===p.title));
+const resa=tripRows("tresa"),sky={};
 const days=tripDays(trip).map((d,n)=>{const rows=plan.filter(x=>x.date===d).sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
-return card("Jour "+(n+1),h("small","",frd(d,{weekday:"long",day:"numeric",month:"long"})),...rows.map(x=>{const on=!!calTask(x);return h("div","vline",h("span","g",x.title),h("b","",x.time||""),h("div","vacts",btn(on?"✓ Au calendrier":"Au calendrier",()=>on?(dropCal(x),change(x,{cal:""})):toCalendar(x)),...docs(x),removeBtn(x,()=>dropCal(x))))}),
+const auto=[];for(const r of resa){const end=r.type==="Hébergement"?"Départ":typesOf(r.type)[0]==="Train"?"Arrivée":"Fin";
+if(r.date===d)auto.push([r.time,r.title,r.type,r]);if(r.endDate===d&&r.endDate!==r.date)auto.push([r.endTime,r.title,end,r])}
+const booked=auto.map(([time,title,tag,r])=>[time,h("div","vline vresa",h("span","g",title,h("small","",[tag,r.date===r.endDate&&r.endTime?"jusqu’à "+r.endTime:"",r.address,r.ref&&"n° "+r.ref].filter(Boolean).join(" · "))),h("b","",time||""),editBtn(r,resaFields(typesOf(r.type))),r.file?btn("Voir le billet",()=>openTicket(r)):null)]);
+sky[d]=h("p","vsky");
+const mine=rows.map(x=>{const on=!!calTask(x);return[x.time,h("div","vline",h("span","g",x.title),h("b","",x.time||""),editBtn(x,[["title","Activité","text",true],["date","Jour","date",true],["time","Heure","time"]],v=>{if(v.date<trip.start||v.date>trip.end)return tell("Ce jour est hors du voyage.");const t=calTask(x);if(t)Object.assign(t,v,{u:Date.now()});change(x,v)}),removeBtn(x,()=>dropCal(x)),h("div","vacts",btn(on?"✓ Au calendrier":"Au calendrier",()=>on?(dropCal(x),change(x,{cal:""})):toCalendar(x)),...docs(x)))]});
+return card("Jour "+(n+1),h("small","",frd(d,{weekday:"long",day:"numeric",month:"long"})),sky[d],...[...booked,...mine].sort((a,b)=>(a[0]||"99").localeCompare(b[0]||"99")).map(e=>e[1]),
 addBox("+ Ajouter",tripForm([["title","Activité","text",true],["time","Heure","time"]],"Ajouter",v=>tripAdd("tplan",{...v,date:d}))))});
-return[h("div","tdays",...days),card("À placer",todo.length?h("div","tsearch",...todo.map(p=>h("span","vchip",h("b","",p.title),daySelect(trip,p)))):h("p","","Les lieux ajoutés depuis la carte apparaissent ici."))]}
+const note=h("p","tstatus");weather(trip,sky,note);
+return[note,h("div","tdays",...days),card("À placer",todo.length?h("div","tsearch",...todo.map(p=>h("span","vchip",h("b","",p.title),daySelect(trip,p)))):h("p","","Les lieux ajoutés depuis la carte apparaissent ici."))]}
 
 /* ---------- Réservations ---------- */
 const TYPES=["Train","Bus","Vol","Hébergement","Visite","Autre"];
@@ -114,13 +150,20 @@ const docs=x=>[x.file?btn("Voir le billet",()=>openTicket(x)):null,x.file&&local
 function ticketInput(x){const i=el("input"),b=btn(x.file?"Remplacer":"Joindre image ou PDF",()=>i.click());i.type="file";i.accept="image/*,application/pdf";i.hidden=true;
 i.onchange=async()=>{const file=i.files[0];if(!file)return;if(!/^image\/|^application\/pdf$/.test(file.type))return tell("Choisis une image ou un PDF.");b.disabled=true;b.textContent="Envoi…";
 try{const path=await sendTicket(file);change(x,{file:path,mime:file.type})}catch(e){tell(e.message);b.disabled=false;b.textContent="Réessayer"}};return h("span","",b,i)}
+function resaFields(types){const hot=types[0]==="Hébergement",move=types[0]==="Train";
+return[["type","Type",types],["title",hot?"Logement":move?"Trajet":"Visite","text",true],["date",hot?"Arrivée":move?"Date de départ":"Date","date"],["time",hot?"Heure d’arrivée":"Heure","time"],
+["endDate",hot?"Départ":move?"Date d’arrivée":"Date de fin","date"],["endTime",hot?"Heure de départ":move?"Heure d’arrivée":"Heure de fin","time"],
+["address",move?"Gare, aéroport, arrêt":"Adresse"],["ref","N° de réservation"],["price","Prix (€)","number"],["url","Lien","url"]]}
+const typesOf=t=>t==="Hébergement"||t==="Visite"?[t]:["Train","Bus","Vol","Autre"];
+const endText=x=>x.endDate||x.endTime?(x.type==="Hébergement"?"Départ : ":typesOf(x.type)[0]==="Train"?"Arrivée : ":"Fin : ")+[x.endDate&&when(x.endDate),x.endTime].filter(Boolean).join(" à "):"";
+const details=x=>[endText(x)?h("small","",endText(x)):null,x.address?h("small","",x.address):null,x.ref?h("small","","Réservation n° "+x.ref):null];
 function tabResa(){const rows=tripRows("tresa").sort((a,b)=>((a.date||"")+(a.time||"")).localeCompare((b.date||"")+(b.time||"")));
 const searches=[["SNCF Connect","https://www.sncf-connect.com/"],["Flixbus","https://www.flixbus.fr/"],["Skyscanner","https://www.skyscanner.fr/"],["Booking.com","https://www.booking.com/searchresults.fr.html?ss="+encodeURIComponent(of("trip").find(t=>t.id===tripId).title)]];
-const item=x=>h("div","vline",h("span","g",x.title,h("small","",x.type+(x.date?" · "+when(x.date):""))),h("b","",[x.time,x.price&&euro(x.price)].filter(Boolean).join(" · ")),h("div","vacts",x.url&&/^https?:\/\//i.test(x.url)?link("Ouvrir la réservation",x.url):null,...docs(x),removeBtn(x)));
-const box=(title,types,label)=>{const list=rows.filter(x=>types.includes(x.type));return card(title,...(list.length?list.map(item):[h("p","","Rien pour le moment.")]),addBox(label,tripForm([["type","Type",types],["title",types[0]==="Hébergement"?"Logement":types[0]==="Visite"?"Visite":"Trajet","text",true],["date","Date","date"],["time","Heure","time"],["price","Prix (€)","number"],["url","Lien","url"]],"Ajouter",v=>tripAdd("tresa",v))))};
+const item=x=>h("div","vline",h("span","g",x.title,h("small","",x.type+(x.date?" · "+when(x.date):"")),...details(x)),h("b","",[x.time,x.price&&euro(x.price)].filter(Boolean).join(" · ")),editBtn(x,resaFields(typesOf(x.type))),removeBtn(x),h("div","vacts",x.url&&/^https?:\/\//i.test(x.url)?link("Ouvrir la réservation",x.url):null,...docs(x)));
+const box=(title,types,label)=>{const list=rows.filter(x=>types.includes(x.type));return card(title,...(list.length?list.map(item):[h("p","","Rien pour le moment.")]),addBox(label,tripForm(resaFields(types),"Ajouter",v=>tripAdd("tresa",v))))};
 const prices=tripRows("tprice").sort((a,b)=>a.price-b.price);
 return[h("div","vrow",box("Transports",["Train","Bus","Vol","Autre"],"+ Réservation"),box("Hébergement",["Hébergement"],"+ Hébergement"),box("Visites",["Visite"],"+ Visite")),
-card("Prix relevés",h("div","tsearch",...searches.map(([n,u])=>link("Chercher sur "+n,u))),...prices.map(x=>line([x.title+" · relevé le "+frd(x.noted,{day:"numeric",month:"short"})],euro(x.price),x.url&&/^https?:\/\//i.test(x.url)?link("Lien",x.url):null,removeBtn(x))),
+card("Prix relevés",h("div","tsearch",...searches.map(([n,u])=>link("Chercher sur "+n,u))),...prices.map(x=>line([x.title+" · relevé le "+frd(x.noted,{day:"numeric",month:"short"})],euro(x.price),editBtn(x,[["title","Transport","text",true],["price","Prix (€)","number",true],["url","Lien","url"]]),x.url&&/^https?:\/\//i.test(x.url)?link("Lien",x.url):null,removeBtn(x))),
 addBox("+ Noter un prix",tripForm([["title","Transport (ex. Train du matin)","text",true],["price","Prix (€)","number",true],["url","Lien","url"]],"Noter",v=>tripAdd("tprice",{...v,noted:day(0)})),"p"))]}
 
 /* ---------- Valise ---------- */
@@ -134,7 +177,7 @@ for(const x of rows)if(!x.done&&!have.has(x.title)){data.items.push({id:crypto.r
 render();sync();tell(n?n+" article(s) ajouté(s) dans « "+name+" »":"La liste est déjà à jour.")}
 function tabValise(trip){const rows=tripRows("tpack");
 const make=btn("Créer la liste dans Mes tâches",()=>toTasks(trip));make.className="vyellow";
-const column=(name,c)=>card(name,...rows.filter(x=>(PACK.includes(x.cat)?x.cat:PACK[0])===name).map(x=>{const l=h("label","vcheck"+(x.done?" fait":"")),i=el("input");i.type="checkbox";i.checked=x.done;i.onchange=()=>change(x,{done:i.checked});l.append(i,h("span","g",x.title),removeBtn(x));return l}),addBox("+ Ajouter",tripForm([["title","Article","text",true]],"Ajouter",v=>packAdd([[v.title,c]]))));
+const column=(name,c)=>card(name,...rows.filter(x=>(PACK.includes(x.cat)?x.cat:PACK[0])===name).map(x=>{const l=h("label","vcheck"+(x.done?" fait":"")),i=el("input");i.type="checkbox";i.checked=x.done;i.onchange=()=>change(x,{done:i.checked});l.append(i,h("span","g",x.title),editBtn(x,[["title","Article","text",true]]),removeBtn(x));return l}),addBox("+ Ajouter",tripForm([["title","Article","text",true]],"Ajouter",v=>packAdd([[v.title,c]]))));
 return[h("div","tbarline",h("div","tsearch",...Object.entries(MODELS).map(([n,l])=>btn(n,()=>packAdd(l)))),make),h("div","vrow",...PACK.map(column))]}
 
 /* ---------- Budget ---------- */
@@ -143,10 +186,16 @@ function tabBudget(trip){const spent=tripRows("tbud"),booked=tripRows("tresa").f
 const all=[...spent,...booked],sum=l=>l.reduce((s,x)=>s+(+x.amount||0),0),total=sum(all),plans=trip.plans||{},planned=Object.values(plans).reduce((s,v)=>s+(+v||0),0)||+trip.budget||0;
 const main=card("Total",h("p","tbig",euro(total)),h("p","",planned?"dépensés sur "+euro(planned)+" prévus":"dépensés · aucun budget fixé"),addBox("+ Dépense",tripForm([["cat","Catégorie",CATS_T],["title","Libellé","text",true],["amount","Montant (€)","number",true]],"Ajouter",v=>tripAdd("tbud",v)),"p"),h("small","","Les prix des réservations sont comptés."));
 const cats=card("Par catégorie",...CATS_T.map(c=>{const v=sum(all.filter(x=>x.cat===c)),max=+plans[c]||0,bar=h("div","tbar",h("i","")),i=el("input");i.type="number";i.min=0;i.value=plans[c]||"";i.placeholder="prévu";i.setAttribute("aria-label","Prévu pour "+c);i.onchange=()=>change(trip,{plans:{...plans,[c]:i.value}});
-bar.firstChild.style.width=Math.min(100,max?v/max*100:v?100:0)+"%";if(max&&v>max)bar.classList.add("over");return h("div","vcat",h("div","vcathead",h("span","g",c),h("b","",euro(v)+" sur"),i,h("b","","€")),bar)}));
+bar.firstChild.style.width=Math.min(100,max?v/max*100:0)+"%";if(max&&v>max)bar.classList.add("over");return h("div","vcat",h("div","vcathead",h("span","g",c),h("b","",euro(v)+" sur"),i,h("b","","€")),bar)}));
 main.classList.add("vtotal");cats.classList.add("vcats");
-return[h("div","vrow",main,cats),spent.length?card("Dépenses",...spent.map(x=>line([x.title+" · "+x.cat],euro(x.amount),removeBtn(x)))):null].filter(Boolean)}
+return[h("div","vrow",main,cats),spent.length?card("Dépenses",...spent.map(x=>line([x.title+" · "+x.cat],euro(x.amount),editBtn(x,[["cat","Catégorie",CATS_T],["title","Libellé","text",true],["amount","Montant (€)","number",true]]),removeBtn(x)))):null].filter(Boolean)}
 
+async function deleteTrip(trip){if(!await sure("Supprimer le voyage « "+trip.title+" » ?","Supprimer"))return;
+const lists=[checkList(trip),of("liste").find(l=>l.title==="Valise — "+trip.title)].filter(Boolean);
+if(lists.length&&await fenetre("Supprimer aussi dans Tâches : "+lists.map(l=>"« "+l.title+" »").join(" et ")+" ?",{ok:"Supprimer aussi",no:"Garder"})){
+const names=lists.map(l=>l.title),ids=new Set(data.items.filter(x=>!x.k&&names.includes(x.list)).map(x=>x.id));
+for(const x of[...lists,...data.items.filter(x=>ids.has(x.id)||ids.has(x.parent))]){x.del=true;x.u=Date.now()}}
+tripId="";change(trip,{del:true})}
 function editTrip(trip){const dlg=el("dialog"),box=h("div","box",h("h2","","Modifier le voyage"));dlg.className="pop";
 const form=tripForm([["title","Destination","text",true],["start","Départ","date",true],["end","Retour","date",true]],"Enregistrer",async v=>{
 if(v.end<v.start)return tell("Le retour est avant le départ.");
@@ -158,10 +207,10 @@ const[a,b,c]=form.querySelectorAll("input");a.value=trip.title;b.value=trip.star
 box.append(form,btn("Annuler",()=>dlg.close()));dlg.append(box);dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal()}
 function trips(){const trip=of("trip").find(x=>x.id===tripId);if(!trip)return tripsHome();
 const seg=h("div","seg cseg");for(const[k,t]of TRIP_TABS){const b=btn(t,()=>{tripTab=k;render()});b.className=tripTab===k?"sel":"";seg.append(b)}
-const tools=h("div","vtools",btn("‹ Mes voyages",()=>{tripId="";render()}),btn("Modifier",()=>editTrip(trip)),btn("Supprimer",async()=>{if(await sure("Supprimer le voyage « "+trip.title+" » ?","Supprimer")){tripId="";change(trip,{del:true})}}));
+const tools=h("div","vtools",btn("‹ Mes voyages",()=>{tripId="";render()}),btn("Modifier",()=>editTrip(trip)),btn("Supprimer",async()=>{deleteTrip(trip)}));
 const head=h("div","vhead",h("div","",h("h2","",trip.title),h("em","",when(trip.start)+" au "+when(trip.end)),tools),seg);
 setTimeout(keepTickets);
-return[h("div","voyage",head,...({carte:tabCarte,programme:tabProgramme,resa:tabResa,valise:tabValise,budget:tabBudget})[tripTab](trip))]}
+return[h("div","voyage",head,...({carte:tabCarte,programme:tabProgramme,resa:tabResa,check:tabCheck,valise:tabValise,budget:tabBudget})[tripTab](trip))]}
 
 // Branchement dans le dashboard : page, onglet, titre.
 pages.trips=trips;TABS.trips=titles.trips="Voyages";
