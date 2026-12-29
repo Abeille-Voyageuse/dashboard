@@ -267,19 +267,19 @@ body.intrip #titlebar>div:first-child{display:none}
 
 /* Accueil des voyages */
 .voyage button.vhero,.voyage button.trip{display:grid;justify-content:stretch;align-items:center;text-align:left;white-space:normal;line-height:1.4;min-width:0}
-.voyage button.vhero{position:relative;grid-template-columns:minmax(0,1fr) auto;gap:18px;width:100%;padding:32px;border:0;border-radius:28px;color:#fff;overflow:hidden;background:var(--hex),linear-gradient(120deg,#1f4d3a,#2f6b4f)}
+.voyage button.vhero,#app>#hero{position:relative;grid-template-columns:minmax(0,1fr) auto;gap:18px;width:100%;padding:32px;border:0;border-radius:28px;color:#fff;overflow:hidden;background:var(--hex),linear-gradient(120deg,#1f4d3a,#2f6b4f)}
 .vinfo{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere;font:400 14px 'Libre Baskerville',Georgia,serif}.vinfo strong{font:700 22px/1.2 Poppins,Arial,sans-serif}
-.vhero .vinfo strong{font-size:clamp(34px,7vw,64px);color:#fdf0b4}
+.vhero .vinfo strong,#hero .vinfo strong{font-size:clamp(34px,7vw,64px);color:#fdf0b4}
 .vhex{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;width:78px;height:88px;background:#f7dc5b;color:#142b05;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .vhex b{font:700 26px/1 Poppins,Arial,sans-serif}.vhex small{font:700 11px Poppins,Arial,sans-serif;color:#142b05}
-.vhero .vhex{width:120px;height:136px}.vhero .vhex b{font-size:44px}.vhero .vhex small{font-size:13px}
+.vhero .vhex,#hero .vhex{width:120px;height:136px}.vhero .vhex b,#hero .vhex b{font-size:44px}.vhero .vhex small,#hero .vhex small{font-size:13px}
 .vfacts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding-top:18px;border-top:2px dashed #ffffff59;padding-right:64px}.vfacts span{padding:6px 14px;border-radius:999px;background:#ffffff1f;font-size:13px}
 .vbee{position:absolute;right:22px;bottom:14px;width:52px;height:40px;object-fit:contain}
 .trips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px}
 .voyage button.trip{grid-template-columns:auto minmax(0,1fr);gap:16px;padding:18px;border-radius:22px;background:#fff}
 .voyage button.trip.past{grid-template-columns:minmax(0,1fr);background:#f3f4e7;border-style:dashed}
 .voyage .vcard.vnew{background:#fde3e9}
-@media(max-width:700px){.voyage button.vhero{padding:22px;gap:12px}.vhero .vhex{width:84px;height:96px}.vhero .vhex b{font-size:30px}}
+@media(max-width:700px){.voyage button.vhero,#app>#hero{padding:22px;gap:12px}.vhero .vhex,#hero .vhex{width:84px;height:96px}.vhero .vhex b,#hero .vhex b{font-size:30px}}
 .voyage .vcard.vwishes{background:#fdf0b4}.vwish{display:flex;flex-direction:column;gap:6px;min-width:0;padding:16px;border:2px dashed #e0aa28;border-radius:22px;background:#fff;overflow-wrap:anywhere}.vwish strong{font:700 19px Poppins,Arial,sans-serif;color:#1f4d3a}.vwish span{font-size:14px}.vwishacts{display:flex;align-items:center;gap:8px;margin-top:auto}.vwishacts .p{margin-right:auto;min-height:36px;font-size:12px}.vwishacts .x{min-width:36px;min-height:36px;padding:0}
 .vblank{display:flex;flex-direction:column;gap:20px;padding:28px;border-radius:28px;color:#fff;background:var(--hex),linear-gradient(120deg,#1f4d3a,#2f6b4f)}
 .vblankhead{display:flex;justify-content:space-between;align-items:center;gap:14px}.vblankhead h2{margin:0;color:#fdf0b4;font-size:clamp(26px,5vw,46px)}.vblankhead p{margin:6px 0 0}
@@ -288,11 +288,33 @@ body.intrip #titlebar>div:first-child{display:none}
 .vghost{display:flex;flex-direction:column;gap:8px;padding:18px;border:2px dashed #c3c8ad;border-radius:22px;background:#ffffff80}.vghost strong{font:700 17px Poppins,Arial,sans-serif;color:#1f4d3a}.vghost span{font-size:13px}.vghost i{height:10px;border-radius:5px;background:#e3e5d4}.vghost i:last-child{width:60%}
 @media(max-width:700px){.vblank{padding:20px}.vblank .vhex{width:72px;height:82px}.vblank .vhex b{font-size:28px}.vblank .tform>*{flex:1 1 100%}}
 
-.starrow .heart{border:0;background:none;padding:0 6px;font-size:26px;color:#c2255c}
-.favmark{color:#c2255c;margin-left:4px}
+/* Le cœur reprend les règles des étoiles ; seul son espacement diffère. */
+.starrow .star.heart{margin-left:8px;font-size:39px;line-height:1}
+.favmark{margin-left:4px}
 .it button.av{padding:0;border:0;min-height:28px;flex:none;cursor:pointer}
 .it button.av:focus-visible{outline:3px solid #1f4d3a;outline-offset:2px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:0}
 .stats div{display:flex;flex-direction:column-reverse;background:#fff;border-radius:14px;padding:10px;text-align:center}
 .stats dt{font-size:12px;color:#4d5c42}.stats dd{margin:0;font:700 24px Poppins,sans-serif}
 .fav{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+/* Aujourd'hui */
+#app[data-view=today] #items>.c.retard{background:#fde3e9}
+#app[data-view=today] #items>.c{margin-top:8px;background-color:#f3f4e8}#app[data-view=today] #items>.c.retard{background-color:#fde3e9}
+#app[data-view=today] #items input[type=checkbox]{width:26px;height:26px;accent-color:#1f4d3a}
+#app[data-view=today] .slot{position:relative;padding-left:18px}
+#app[data-view=today] .slot::before{content:"";position:absolute;left:0;top:-4px;bottom:-4px;width:3px;background:#f7c531}
+#app[data-view=today] .slot::after{content:"";position:absolute;left:-4px;top:50%;width:11px;height:11px;margin-top:-6px;border-radius:50%;background:#1f4d3a}
+#app>#hero{grid-column:1/-1;order:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;line-height:1.4;margin:0}#app>#hero[hidden]{display:none}
+#hero .vhex[hidden]{display:none}
+/* L'alvéole se remplit de miel */
+#hero .vhex{background:linear-gradient(to top,#f2ab1f var(--p),#fff7d6 var(--p))}
+/* Tâche faite : titre rayé, ligne grisée */
+#items .r{transition:opacity .35s,filter .35s}
+#items .raye,#items .r:has(>input:checked:not(:disabled)){opacity:.5;filter:grayscale(1)}
+#items .r:has(>input:checked:not(:disabled))>.g{text-decoration:line-through;text-decoration-thickness:2px}
+#items .raye>.g{text-decoration:line-through;text-decoration-thickness:2px}
+/* Le trait reste couleur miel : on grise le texte, pas toute la ligne (un filtre griserait aussi le trait). */
+#items .raye,#items .r:has(>input:checked:not(:disabled)){opacity:1;filter:none}
+#items .raye>.g,#items .r:has(>input:checked:not(:disabled))>.g{color:#90958a;text-decoration:line-through 3px #f2ab1f!important}
+#items .raye>.g small,#items .r:has(>input:checked:not(:disabled))>.g small{color:#90958a}
+#items .r>input:checked{accent-color:#b9bdb3}
