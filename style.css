@@ -287,3 +287,12 @@ body.intrip #titlebar>div:first-child{display:none}
 .vblank .tform{padding-top:18px;border-top:2px dashed #ffffff59}.vblank .tform button.p{background:#f7dc5b;border-color:#f7dc5b;color:#142b05}
 .vghost{display:flex;flex-direction:column;gap:8px;padding:18px;border:2px dashed #c3c8ad;border-radius:22px;background:#ffffff80}.vghost strong{font:700 17px Poppins,Arial,sans-serif;color:#1f4d3a}.vghost span{font-size:13px}.vghost i{height:10px;border-radius:5px;background:#e3e5d4}.vghost i:last-child{width:60%}
 @media(max-width:700px){.vblank{padding:20px}.vblank .vhex{width:72px;height:82px}.vblank .vhex b{font-size:28px}.vblank .tform>*{flex:1 1 100%}}
+
+.starrow .heart{border:0;background:none;padding:0 6px;font-size:26px;color:#c2255c}
+.favmark{color:#c2255c;margin-left:4px}
+.it button.av{padding:0;border:0;min-height:28px;flex:none;cursor:pointer}
+.it button.av:focus-visible{outline:3px solid #1f4d3a;outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:0}
+.stats div{display:flex;flex-direction:column-reverse;background:#fff;border-radius:14px;padding:10px;text-align:center}
+.stats dt{font-size:12px;color:#4d5c42}.stats dd{margin:0;font:700 24px Poppins,sans-serif}
+.fav{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}

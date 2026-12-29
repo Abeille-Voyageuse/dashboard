@@ -110,7 +110,7 @@ const menu=(key,name,opts)=>{const s=el("select");s.setAttribute("aria-label",na
 menu("media","Support",[["","Support"],["Vinyle","Vinyles"],["CD","CD"]]);menu("tri","Trier par",[["ajout","Ajouts récents"],["artiste","Artiste"],["titre","Titre"],["note","Ma note"]]);
 const tuile=(x,i)=>{const w=el("div"),b=btn("",()=>dgFicheDisque(x)),img=el("span"),s=el("span",starText(x.rating)+(x.review?" ≡":"")),nom=el("small",x.title);
 w.className="dg-tile";b.className="tile";b.title=[x.title,x.by].filter(Boolean).join(" – ");b.setAttribute("aria-label",b.title+(x.rating?", noté "+String(x.rating).replace(".",",")+" sur 5":""));
-s.className="stars";nom.className="dg-nom";b.append(img,nom,s);w.append(b);
+s.className="stars";favMark(s,x);nom.className="dg-nom";b.append(img,nom,s);w.append(b);
 if(x.dg){dgRemplir(img,x.dg,d=>img.replaceChildren(dgPochette(d?.cover||d?.thumb,x,i)));w.append(dgSource(x.dg))}else img.append(dgPochette("",x,i));return w};
 function draw(){const list=items.filter(x=>!dgF.media||x.media?.includes(dgF.media)).reverse(),fr=(a,b)=>(a||"").localeCompare(b||"","fr");
 if(dgF.tri==="titre")list.sort((a,b)=>fr(a.title,b.title));if(dgF.tri==="artiste")list.sort((a,b)=>fr(a.by,b.by)||fr(a.title,b.title));if(dgF.tri==="note")list.sort((a,b)=>(b.rating||0)-(a.rating||0));

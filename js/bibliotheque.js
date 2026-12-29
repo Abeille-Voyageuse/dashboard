@@ -75,6 +75,7 @@ r.append(act(book?"J’ai fini":serie?"Série terminée":"J’ai vu",()=>change(
 const add=act("+ Ajouter "+(book?"un livre":kind==="film"?"un film":"une série"),()=>addMedia(kind),"wide");
 const shelf=book?paged("book-vus",[...done].reverse(),24,part=>wall(part,sheetFor)):seenShelf(kind,done);
 let adder=add;if(book){const scan=scanIcon();scan.onclick=()=>scanBook();adder=el("div");adder.className="addline";adder.append(add,scan)}
+if(kind==="film"&&todo.length){const hasard=act("Choisir un film au hasard",()=>pickRandomFilm(),"wide");adder=el("div");adder.append(hasard,add)}
 const left=el("div");if(kind!=="film")left.append(box("En ce moment",...(current.length?[paged(kind+"-cours",current,5,part=>part.map(card))]:[el("p",book?"Aucun livre en cours.":"Aucune série en cours.")])));
 left.append(box(book?"À lire":"À voir",...(todo.length?[paged(kind+"-voir",todo,3,part=>part.map(card))]:[el("p","Rien pour le moment.")]),adder));
 const right=box(book?"Lus":kind==="film"?"Vus":"Terminées",done.length?shelf:el("p","L’étagère est vide."));
@@ -82,6 +83,14 @@ const right=box(book?"Lus":kind==="film"?"Vus":"Terminées",done.length?shelf:el
 if(!book&&done.length){const head=el("div");head.className="vushead";head.append(right.querySelector("h2"),shelf.firstChild);right.prepend(head)}
 const grid=el("div");grid.className="cgrid"+(book?"":" equal");grid.append(left,right);if(book){const g=el("small","Données et couvertures : Google Books.");g.className="credit";return[seg,grid,g]}refreshTmdb();
 const credit=el("small",tmdbKey()?"This product uses the TMDB API but is not endorsed or certified by TMDB.":"Ajoute ta clé TMDB dans config.js pour afficher les affiches et les infos.");credit.className="credit";return[findBar(kind,seg),grid,credit]}
+
+// Tire un film de la liste « À voir », différent du précédent.
+function pickRandomFilm(previous){const list=of("film").filter(x=>!x.done);if(!list.length)return;
+const pool=list.length>1?list.filter(x=>x.id!==previous):list,x=pool[Math.floor(Math.random()*pool.length)];
+const{dlg,box}=dgDialogue(x.title);if(x.meta?.poster){const i=artwork(x.meta,"w342");i.classList.add("big");box.append(i)}
+const infos=[x.meta?.year,x.meta?.runtime&&x.meta.runtime+" min",x.by].filter(Boolean).join(" · ");if(infos)box.append(el("p",infos));
+const acts=dgActions(btn("Fermer",()=>dlg.close()));if(list.length>1)acts.append(btn("Un autre",()=>{dlg.close();pickRandomFilm(x.id)}));
+if(x.meta)acts.append(dgPrincipal("Voir la fiche",()=>{dlg.close();sheetFor(x)}));box.append(acts);dlg.showModal()}
 
 function concerts(box){const t=day(0),all=of("concert").sort((a,b)=>a.date.localeCompare(b.date));
 const card=x=>{const d=el("div");d.className="media";const left=Math.round((new Date(x.date+"T12:00")-new Date(t+"T12:00"))/864e5);

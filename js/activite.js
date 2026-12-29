@@ -28,6 +28,28 @@ const acts=el("div");acts.className="acts";acts.append(btn("Fermer",()=>dlg.clos
 dlg.append(box);dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal()}
 const actBase=()=>data.items.find(i=>i.id==="share-base");
 
+// Profil : totaux et favoris. Jamais de pochette Discogs ni de photo de concert.
+const PROFIL=[["film","Films vus",x=>x.done],["serie","Séries vues",x=>x.done],["concert","Concerts vus",x=>x.date<day(0)],["book","Livres lus",x=>x.done],["disque","Disques obtenus",x=>!x.want]];
+function actProfil(){const o={counts:{},favs:{}};for(const[k,,ok]of PROFIL){const all=of(k);o.counts[k]=all.filter(ok).length;
+o.favs[k]=all.filter(x=>x.fav).slice(0,50).map(x=>({title:x.title.slice(0,300),by:(k==="book"||k==="disque")&&x.by||"",image:x.meta?.poster?"https://image.tmdb.org/t/p/w154"+x.meta.poster:/^https:/.test(x.meta?.cover||"")?x.meta.cover:""}))}return o}
+const profilStable=p=>JSON.stringify(PROFIL.map(([k])=>[p?.counts?.[k],(p?.favs?.[k]||[]).map(f=>[f.title,f.by,f.image])]));
+async function actPublishProfil(){if(!act.profiles)return false;const old=act.profiles[uid];
+if(!actBase()?.profil){if(!old)return false;return !(await sb.from("activity_profile").delete().eq("user_id",uid)).error}
+const next=actProfil();if(old&&profilStable(old)===profilStable(next))return false;
+return !(await sb.from("activity_profile").upsert({user_id:uid,data:next,updated_at:new Date().toISOString()},{onConflict:"user_id"})).error}
+function actToggleProfil(on){let b=actBase();if(!b){b={id:"share-base",k:"sharebase",list:"",title:"",done:false,del:false,base:{}};data.items.push(b)}
+b.profil=on;b.u=Date.now();sync();actRefresh(true)}
+
+function actShowProfil(id){const who=act.members[id]||"?",p=act.profiles?.[id];const{dlg,box}=dgDialogue("Profil de "+who);
+if(!act.profiles)box.append(el("p","Profils indisponibles : la table n’est pas encore créée dans Supabase."));
+else if(!p)box.append(el("p",who+" ne partage pas encore son profil."));
+else{const stats=el("dl");stats.className="stats";for(const[k,t]of PROFIL){const d=el("div");d.append(el("dt",t),el("dd",String(p.counts?.[k]??0)));stats.append(d)}box.append(stats,el("h3","Favoris"));
+let any=false;for(const[k,,]of PROFIL){const favs=p.favs?.[k]||[];if(!favs.length)continue;any=true;
+const wallBox=el("div");wallBox.className="wall";for(const f of favs){const t=el("div");t.className="fav";if(/^https:/.test(f.image||"")){const i=coverImg(f.image);i.alt=f.title;t.append(i)}t.append(el("small",[f.title,f.by].filter(Boolean).join(" – ")));wallBox.append(t)}
+box.append(el("b",{film:"Films",serie:"Séries",concert:"Concerts",book:"Livres",disque:"Disques"}[k]),wallBox)}
+if(!any)box.append(el("p","Aucun favori pour le moment."))}
+box.append(dgActions(btn("Fermer",()=>dlg.close())));dlg.showModal();dlg.scrollTop=0}
+
 // Photographie au moment où l'on allume : rien d'antérieur n'est publié.
 function actSnapshot(k){let b=actBase();if(!b){b={id:"share-base",k:"sharebase",list:"",title:"",done:false,del:false,base:{}};data.items.push(b)}
 b.base={...b.base,[k]:Object.fromEntries(data.items.map(x=>[x.id,actSig(x,k)]).filter(e=>e[1]))};b.u=Date.now();sync()}
@@ -39,11 +61,13 @@ if(!act.members[uid]){act.state="refus";return}
 const[s,a,r]=await Promise.all([sb.from("activity_share").select("*"),
 sb.from("activity").select("*").order("created_at",{ascending:false}).limit(200),sb.from("activity_reactions").select("*")]);
 for(const q of[s,a,r])if(q.error)throw q.error;
-act.share=s.data.find(v=>v.user_id===uid)||{};act.rows=a.data;act.reactions=r.data;act.state="ok"}
+act.share=s.data.find(v=>v.user_id===uid)||{};
+// Table facultative : si elle manque, le fil continue de fonctionner.
+const pr=await sb.from("activity_profile").select("user_id,data");act.profiles=pr.error?null:Object.fromEntries(pr.data.map(v=>[v.user_id,v.data]));act.rows=a.data;act.reactions=r.data;act.state="ok"}
 
 // Aligne mes lignes partagées sur mes titres. Un titre inconnu sur cet appareil n'est jamais supprimé.
 async function actPublish(){
-if(act.state!=="ok")return false;let changed=false;const base=actBase()?.base||{};
+if(act.state!=="ok")return false;let changed=await actPublishProfil();const base=actBase()?.base||{};
 for(const[k,kind]of Object.entries(KIND)){if(!act.share[k]||!base[k])continue;
 for(const x of data.items){if(!CATS[x.k])continue;
 const sig=actSig(x,k),old=act.rows.find(v=>v.user_id===uid&&v.item_id===x.id&&v.kind===kind);
@@ -81,7 +105,7 @@ if(q.error)say("Réaction non enregistrée.");act.open.delete("e"+row.id);actRef
 
 function actCard(row){const who=act.members[row.user_id]||"?",mine=row.user_id===uid,a=el("article");a.className="it";
 let pic;if(row.image_url){pic=coverImg(row.image_url)}else{pic=el("div",row.category)}pic.classList.add("po");pic.onclick=()=>actOpen(row);
-const body=el("div"),h=el("h3"),titre=btn(row.title,()=>actOpen(row)),meta=el("div"),av=el("span",who[0]);titre.className="lien";h.append(titre);if(row.year)h.append(el("span",row.year));
+const body=el("div"),h=el("h3"),titre=btn(row.title,()=>actOpen(row)),meta=el("div"),av=mine?el("span",who[0]):btn(who[0],()=>actShowProfil(row.user_id));if(!mine)av.setAttribute("aria-label","Voir le profil de "+who);titre.className="lien";h.append(titre);if(row.year)h.append(el("span",row.year));
 meta.className="meta";av.className="av"+(who==="Inès"?" rose":"");meta.append(av);
 if(row.rating){const s=el("span",starText(+row.rating));s.className="stars";s.setAttribute("aria-label",row.rating+" sur 5");meta.append(s)}
 const verb={rating:"Noté par ",seen:row.category==="livre"?"Lu par ":"Vu par ",wishlist:"Ajouté à la wishlist par "}[row.kind];
@@ -103,6 +127,7 @@ if(act.state!=="ok")return box.replaceChildren(note({load:"Chargement de l’act
 const set=el("details"),sum=el("summary","Mes réglages de partage");set.className="c partage";set.open=act.open.has("set");set.ontoggle=()=>set.open?act.open.add("set"):act.open.delete("set");set.append(sum);
 for(const[k,t]of[["ratings","Mes notes et avis"],["seen","Ce que j’ai vu ou lu"],["wishlist","Ma wishlist"]]){const l=el("label"),c=el("input");l.className="calrow";c.type="checkbox";c.checked=!!act.share[k];c.onchange=()=>actToggle(k,c.checked);l.append(c,el("span",t));set.append(l)}
 set.append(el("small","Seul ce que tu fais après avoir coché est partagé. Décocher retire du fil."));
+{const l=el("label"),c=el("input");l.className="calrow";c.type="checkbox";c.checked=!!actBase()?.profil;c.disabled=!act.profiles;c.onchange=()=>actToggleProfil(c.checked);l.append(c,el("span","Mon profil : totaux et favoris"));set.append(l,el("small","Le profil inclut tout ton historique, même antérieur."))}
 const bar=el("div");bar.className="fbar";const f=act.filtre;
 for(const[key,name,opts]of[["qui","Tout le monde",Object.entries(act.members)],["type","Tous les types",[["rating","Notes et avis"],["seen","Vus et lus"],["wishlist","Wishlist"]]],["cat","Toutes les catégories",[["film","Films"],["serie","Séries"],["livre","Livres"],["album","Albums"]]]]){
 const s=el("select");s.setAttribute("aria-label",name);for(const[v,t]of[["",name],...opts]){const o=el("option",t);o.value=v;s.append(o)}s.value=f[key];s.onchange=()=>{f[key]=s.value;pageOf.activite=0;s.blur();actDraw()};bar.append(s)}
