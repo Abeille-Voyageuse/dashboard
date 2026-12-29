@@ -78,39 +78,60 @@ const box=h("div","box",h("h2","","Ouvrir « "+p.title+" » avec"),link("Plans",
 box.querySelectorAll("a").forEach(a=>a.onclick=()=>dlg.close());dlg.append(box);dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal()}
 const openBtn=p=>{const b=btn("Ouvrir",()=>openWith(p));b.setAttribute("aria-label","Ouvrir "+p.title);return b};
 function savePlace(p){if(tripRows("tplace").some(x=>x.title===p.title&&Math.abs(x.lat-p.lat)<.001&&Math.abs(x.lon-p.lon)<.001))return say("Déjà dans tes envies.");tripAdd("tplace",p)}
-function popup(m,p,saved){return h("div","tpop",h("b","",p.title),p.kind?h("span","",p.kind):null,p.address?h("span","",p.address):null,p.hours?h("small","","Horaires : "+p.hours):null,p.site&&/^https?:\/\//i.test(p.site)?link("Site web",p.site):null,
+// Mes points : lieux créés à la main, avec emoji et note.
+const MINE="Mes points",EMOJIS=["📍","⭐","❤️","🍜","☕","🍷","📸","🛍️","🏨","🌳","🎵","🐝"];
+const firstEmoji=v=>v?[...new Intl.Segmenter().segment(v)][0].segment:"📍";
+function pointForm(old,done){const dlg=el("dialog"),picks=h("div","epicks"),emo=field("Emoji","text",old?.emoji||"📍"),name=field("Nom du point","text",old?.title||""),note=field("Note (facultatif)","text",old?.note||"");
+dlg.className="pop";name.required=true;name.maxLength=80;note.maxLength=300;
+const mark=()=>picks.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.textContent===emo.value));
+for(const e of EMOJIS)picks.append(btn(e,()=>{emo.value=e;mark()}));emo.oninput=mark;mark();
+const ok=el("button",old?"Enregistrer":"Ajouter");ok.type="submit";ok.className="p";
+const form=h("form","box",h("h2","",old?"Modifier mon point":"Nouveau point"),name,picks,h("label","fl","Ou un autre emoji",emo),note,ok,btn("Annuler",()=>dlg.close()));
+form.onsubmit=e=>{e.preventDefault();const title=name.value.trim();if(!title)return;dlg.close();done({title,emoji:firstEmoji(emo.value.trim()),note:note.value.trim()})};
+dlg.append(form);dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal();name.focus()}
+// Le jour du programme et la tâche liée suivent le nouveau nom.
+const editPoint=p=>pointForm(p,v=>{for(const x of tripRows("tplan").filter(x=>x.title===p.title))Object.assign(x,{title:v.title,u:Date.now()});change(p,v)});
+function popup(m,p,saved){if(saved?.mine)return h("div","tpop",h("b","",saved.emoji+" "+saved.title),saved.note?h("span","",saved.note):null,
+btn("Modifier",()=>{m.map.closePopup();editPoint(saved)}),btn("Supprimer ce point",()=>{m.map.closePopup();change(saved,{del:true})}),openBtn(saved));
+return h("div","tpop",h("b","",p.title),p.kind?h("span","",p.kind):null,p.address?h("span","",p.address):null,p.hours?h("small","","Horaires : "+p.hours):null,p.site&&/^https?:\/\//i.test(p.site)?link("Site web",p.site):null,
 saved?btn("Retirer de mes envies",()=>{m.map.closePopup();change(saved,{del:true})}):btn("Ajouter à mes envies",()=>{m.map.closePopup();savePlace(p)}),openBtn(p))}
-const marker=(m,p,saved)=>L.marker([p.lat,p.lon],{title:p.title,icon:L.divIcon({className:saved?"vpin saved":"vpin",html:saved?"🐝":"",iconSize:saved?[30,30]:[18,18]})}).addTo(m.map).bindPopup(()=>popup(m,p,saved));
-function drawSaved(m,id){m.saved.forEach(k=>k.remove());m.saved=tripRows("tplace",id).filter(x=>x.lat).map(x=>marker(m,x,x))}
+const marker=(m,p,saved)=>L.marker([p.lat,p.lon],{title:p.title,icon:L.divIcon({className:saved?"vpin saved":"vpin",html:saved?h("span","",saved.mine?saved.emoji:"🐝"):"",iconSize:saved?[30,30]:[18,18]})}).addTo(m.map).bindPopup(()=>popup(m,p,saved));
+function drawSaved(m,id){m.saved.forEach(k=>k.remove());m.saved=tripRows("tplace",id).filter(x=>x.lat&&(m.current!==MINE||x.mine)).map(x=>marker(m,x,x))}
 const clearFound=m=>{m.found.forEach(k=>k.remove());m.found=[]};
 function mapFor(trip){let m=maps[trip.id];if(m){if(m.map)setTimeout(()=>{m.map.invalidateSize();drawSaved(m,trip.id)});if(!m.failed)return m.box}
 const box=h("div","tmap"),canvas=h("div","tcanvas"),chips=h("div","seg cseg"),status=h("p","tstatus");status.setAttribute("role","status");
 m=maps[trip.id]={box,found:[],saved:[],current:null,run:0};
 const mark=b=>chips.querySelectorAll("button").forEach(c=>c.className=c===b?"sel":"");
-const search=async name=>{if(!m.map)return;const run=++m.run;clearFound(m);if(m.map.getZoom()<13){status.textContent="Zoome davantage pour chercher.";return}
+const search=async name=>{if(!m.map)return;const run=++m.run;clearFound(m);drawSaved(m,trip.id);
+if(name===MINE){const mine=tripRows("tplace",trip.id).filter(x=>x.mine);status.textContent=mine.length?mine.length+(mine.length>1?" points":" point"):"Aucun point : touche « + Mon point ».";
+if(mine.length)m.map.fitBounds(mine.map(x=>[x.lat,x.lon]),{maxZoom:16,padding:[30,30]});return}if(m.map.getZoom()<13){status.textContent="Zoome davantage pour chercher.";return}
 const b=m.map.getBounds(),area=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].join(",");status.textContent="Recherche…";
 try{const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:new URLSearchParams({data:"[out:json][timeout:20];nwr["+PLACES[name]+"][name]("+area+");out center 60;"})});if(!r.ok)throw Error(r.status);
 const{elements}=await r.json();if(run!==m.run||m.current!==name)return;
 m.found=elements.map(e=>{const t=e.tags,c=e.center||e;return marker(m,{title:t.name,kind:name,lat:c.lat,lon:c.lon,address:[t["addr:housenumber"],t["addr:street"]].filter(Boolean).join(" "),hours:t.opening_hours||"",site:t.website||""})});
 status.textContent=elements.length?elements.length+(elements.length>1?" lieux":" lieu"):"Aucun lieu ici."}catch(e){console.error(e);if(run===m.run)status.textContent="Recherche indisponible, réessaie dans un instant."}};
-const all=btn("Tout",()=>{m.current=null;m.run++;clearFound(m);status.textContent="";mark(all)});all.className="sel";chips.append(all);
-for(const name of Object.keys(PLACES)){const b=btn(name,()=>{m.current=name;mark(b);search(name)});chips.append(b)}
+const all=btn("Tout",()=>{m.current=null;m.run++;clearFound(m);if(m.map)drawSaved(m,trip.id);status.textContent="";mark(all)});all.className="sel";chips.append(all);
+for(const name of[...Object.keys(PLACES),MINE]){const b=btn(name,()=>{m.current=name;mark(b);search(name)});chips.append(b)}
 const zone=btn("Chercher dans cette zone",()=>m.current?search(m.current):(status.textContent="Choisis d’abord une catégorie."));zone.className="vyellow";
 const find=loupeBar("Aller à une adresse",async q=>{if(!m.map)return;try{const p=await geocode(q+", "+trip.title);if(p){m.map.setView([p.lat,p.lon],16);status.textContent=""}else status.textContent="Adresse introuvable."}catch{status.textContent="Recherche indisponible."}});
 // Sur la carte, la barre d'adresse reste ouverte : la loupe lance la recherche.
 find.classList.add("open");const field=find.querySelector("input"),go=find.querySelector(".loupe");field.tabIndex=0;go.removeAttribute("aria-expanded");go.onclick=()=>find.requestSubmit();
 find.onkeydown=e=>{if(e.key==="Escape")field.value=""};
-box.append(chips,h("div","vsearch",find,zone),canvas,status);
+// Un toucher sur la carte ne crée un point qu'après « + Mon point ».
+const addPoint=btn("+ Mon point",()=>{if(!m.map)return;m.adding=!m.adding;addPoint.setAttribute("aria-pressed",m.adding);status.textContent=m.adding?"Touche la carte à l’emplacement du point.":""});addPoint.setAttribute("aria-pressed","false");
+const onMap=e=>{if(!m.adding)return;m.adding=false;addPoint.setAttribute("aria-pressed","false");status.textContent="";const{lat,lng}=e.latlng.wrap();
+pointForm(null,v=>add_({k:"tplace",list:"Voyage",trip:trip.id,mine:true,kind:"Mon point",lat,lon:lng,...v}))};
+box.append(chips,h("div","vsearch",find,addPoint,zone),canvas,status);
 (async()=>{await loadLeaflet();let pos=trip.lat?{lat:trip.lat,lon:trip.lon}:null;if(!pos){pos=await geocode(trip.title).catch(()=>null);if(pos){trip.lat=pos.lat;trip.lon=pos.lon;trip.u=Date.now();sync()}}
 m.map=L.map(canvas).setView(pos?[pos.lat,pos.lon]:[46.6,2.4],pos?14:5);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,referrerPolicy:"strict-origin-when-cross-origin",attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m.map);drawSaved(m,trip.id)})()
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,referrerPolicy:"strict-origin-when-cross-origin",attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m.map);m.map.on("click",onMap);drawSaved(m,trip.id)})()
 .catch(e=>{console.error(e);m.failed=true;status.textContent="Carte indisponible (connexion ?)."});return box}
 const tripDays=t=>{const out=[],d=new Date(t.start+"T12:00"),end=new Date(t.end+"T12:00");while(d<=end&&out.length<60){out.push(d.toLocaleDateString("sv"));d.setDate(d.getDate()+1)}return out};
 function daySelect(trip,p){const s=el("select");s.setAttribute("aria-label","Jour pour "+p.title);for(const[v,t]of[["","+ Jour"],...tripDays(trip).map((d,i)=>[d,"Jour "+(i+1)])]){const o=el("option",t);o.value=v;s.append(o)}
 s.onchange=()=>{if(s.value)tripAdd("tplan",{title:p.title,date:s.value,time:""})};return s}
 function tabCarte(trip){const places=tripRows("tplace"),planned=tripRows("tplan");
 const rows=places.map(p=>{const on=planned.find(x=>x.title===p.title),n=on?tripDays(trip).indexOf(on.date)+1:0;
-return h("div","vline",h("span","g",h("b","vname",p.title),h("small","",(p.kind||"Lieu")+" · "+(n?"Jour "+n:"à placer"))),removeBtn(p),h("div","vacts",daySelect(trip,p),openBtn(p)))});
+return h("div","vline",h("span","g",h("b","vname",(p.mine?p.emoji+" ":"")+p.title),h("small","",(p.kind||"Lieu")+" · "+(n?"Jour "+n:"à placer"))),removeBtn(p),h("div","vacts",daySelect(trip,p),p.mine?btn("Modifier",()=>editPoint(p)):null,openBtn(p)))});
 const side=card("Mes envies 🐝",...(rows.length?rows:[h("p","","Touche un lieu sur la carte pour l’ajouter.")]));side.classList.add("vside");
 return[h("div","vmaprow",mapFor(trip),side)]}
 

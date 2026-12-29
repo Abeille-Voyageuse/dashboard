@@ -318,3 +318,5 @@ body.intrip #titlebar>div:first-child{display:none}
 #items .raye>.g,#items .r:has(>input:checked:not(:disabled))>.g{color:#90958a;text-decoration:line-through 3px #f2ab1f!important}
 #items .raye>.g small,#items .r:has(>input:checked:not(:disabled))>.g small{color:#90958a}
 #items .r>input:checked{accent-color:#b9bdb3}
+/* Mes points */
+.epicks{display:flex;flex-wrap:wrap;gap:6px}.epicks button{min-width:44px;padding:0;font-size:22px}.epicks button[aria-pressed=true],.vsearch button[aria-pressed=true]{background:#fdf0b4;border-color:#e0a01a}
